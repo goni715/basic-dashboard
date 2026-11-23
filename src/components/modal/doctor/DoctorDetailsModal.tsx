@@ -223,6 +223,13 @@ export default function DoctorDetailsModal({
                   </div>
 
                   <div className="flex justify-between py-1 border-b border-slate-200/60">
+                    <span className="text-slate-500 text-xs">Country</span>
+                    <span className="font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-100 text-xs">
+                      {doctor.country || "N/A"}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between py-1 border-b border-slate-200/60">
                     <span className="text-slate-500 text-xs">Designation</span>
                     <span className="font-semibold text-slate-900 text-right text-xs">
                       {doctor.designation || "N/A"}

@@ -23,6 +23,7 @@ import {
   Award,
   Upload,
   X,
+  Globe,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -43,6 +44,7 @@ import { ErrorToast } from "@/helpers/ValidationHelper";
 import {
   DOCTOR_TITLE_OPTIONS,
   DOCTOR_SPECIALIZATION_OPTIONS,
+  COUNTRY_OPTIONS,
 } from "@/constants/doctor.constant";
 import {
   createDoctorSchema,
@@ -75,6 +77,7 @@ const CreateDoctorModal = () => {
       phone: "",
       password: "",
       specialization: "",
+      country: "",
       bmdcNumber: "",
       designation: "",
       education: "",
@@ -140,6 +143,7 @@ const CreateDoctorModal = () => {
       email: data.email.trim().toLowerCase(),
       phone: data.phone.trim(),
       specialization: data.specialization,
+      country: data.country,
       bmdcNumber: data.bmdcNumber?.trim() || "",
       designation: data.designation?.trim() || "",
       education: data.education?.trim() || "",
@@ -379,6 +383,18 @@ const CreateDoctorModal = () => {
                   icon={Stethoscope}
                   required
                 />
+                <CustomSelect
+                  name="country"
+                  label="Country"
+                  control={control}
+                  options={[...COUNTRY_OPTIONS]}
+                  placeholder="Select country"
+                  icon={Globe}
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <CustomIconInput
                   name="bmdcNumber"
                   label="BMDC Registration Number"
@@ -386,9 +402,6 @@ const CreateDoctorModal = () => {
                   placeholder="e.g. AE456"
                   icon={ShieldCheck}
                 />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <CustomIconInput
                   name="designation"
                   label="Designation / Role"
@@ -396,6 +409,9 @@ const CreateDoctorModal = () => {
                   placeholder="e.g. Assistant Professor / Consultant"
                   icon={Briefcase}
                 />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <CustomIconInput
                   name="consultationFee"
                   label="Consultation Fee (৳ / $)"
@@ -405,9 +421,6 @@ const CreateDoctorModal = () => {
                   icon={Banknote}
                   required
                 />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <CustomIconInput
                   name="experience"
                   label="Experience"
@@ -415,6 +428,9 @@ const CreateDoctorModal = () => {
                   placeholder="e.g. 10 Years"
                   icon={Clock}
                 />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4">
                 <CustomIconInput
                   name="address"
                   label="Chamber / Workplace Address"

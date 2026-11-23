@@ -56,3 +56,20 @@ export const DOCTOR_STATUS_OPTIONS = [
   { label: "Draft", value: "draft" },
   { label: "Archive", value: "archive" },
 ] as const;
+
+export const COUNTRIES = [
+  "Bangladesh",
+  "India",
+  "Malaysia",
+  "Singapore",
+  "Thailand",
+  "Turkey",
+] as const;
+
+export type TDoctorCountry = (typeof COUNTRIES)[number];
+
+export const COUNTRY_OPTIONS = COUNTRIES.map((c) => ({
+  label: c,
+  value: c,
+}));
+

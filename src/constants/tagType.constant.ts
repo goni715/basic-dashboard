@@ -17,6 +17,7 @@ const TagTypes = {
     SUB_AGENTS: "SubAgents",
     AGENT_PATIENTS: "AgentPatients",
     APPOINTMENTS: "Appointments",
+    BLOGS: "Blogs",
 } as const;
 
 export default TagTypes;

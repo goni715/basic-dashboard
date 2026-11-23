@@ -36,6 +36,8 @@ import {
 import DoctorDetailsModal from "@/components/modal/doctor/DoctorDetailsModal";
 import UpdateApprovalStatusModal from "@/components/modal/doctor/UpdateApprovalStatusModal";
 import ChangeDoctorStatusModal from "@/components/modal/doctor/ChangeDoctorStatusModal";
+import ChangeDoctorUserStatusModal from "@/components/modal/doctor/ChangeDoctorUserStatusModal";
+import UpdateDoctorModal from "@/components/modal/doctor/UpdateDoctorModal";
 import { IDoctor, IDoctorPaginationMeta } from "@/types/doctor.type";
 import { useDeleteDoctorMutation } from "@/redux/features/doctor/doctorApi";
 
@@ -236,6 +238,9 @@ export default function DoctorTable({
                 Specialization
               </TableHead>
               <TableHead className="font-semibold text-slate-600 whitespace-nowrap py-3.5 px-4 text-xs uppercase tracking-wider">
+                Country
+              </TableHead>
+              <TableHead className="font-semibold text-slate-600 whitespace-nowrap py-3.5 px-4 text-xs uppercase tracking-wider">
                 User Status
               </TableHead>
               <TableHead className="font-semibold text-slate-600 whitespace-nowrap py-3.5 px-4 text-xs uppercase tracking-wider">
@@ -276,6 +281,9 @@ export default function DoctorTable({
                     <div className="h-4 w-28 bg-slate-200 rounded animate-pulse" />
                   </TableCell>
                   <TableCell className="px-4">
+                    <div className="h-6 w-20 bg-slate-200 rounded-full animate-pulse" />
+                  </TableCell>
+                  <TableCell className="px-4">
                     <div className="h-6 w-16 bg-slate-200 rounded-full animate-pulse" />
                   </TableCell>
                   <TableCell className="px-4">
@@ -292,7 +300,7 @@ export default function DoctorTable({
             ) : doctors.length === 0 ? (
               // Empty State
               <TableRow>
-                <TableCell colSpan={8} className="py-16 text-center">
+                <TableCell colSpan={9} className="py-16 text-center">
                   <div className="flex flex-col items-center justify-center max-w-sm mx-auto space-y-3">
                     <div className="h-14 w-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-xs">
                       <Stethoscope className="h-7 w-7" />
@@ -405,9 +413,31 @@ export default function DoctorTable({
                       </span>
                     </TableCell>
 
-                    {/* User Status */}
+                    {/* Country */}
+                    <TableCell className="px-4 text-xs whitespace-nowrap">
+                      {doc.country ? (
+                        <span className="inline-flex items-center gap-1 font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
+                          {doc.country}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 font-medium italic">N/A</span>
+                      )}
+                    </TableCell>
+
+                    {/* User Status (Active / Blocked) */}
                     <TableCell className="px-4 whitespace-nowrap">
-                      {renderUserStatusBadge(doc.userStatus)}
+                      <ChangeDoctorUserStatusModal
+                        doctor={doc}
+                        trigger={
+                          <button
+                            type="button"
+                            className="group/status inline-flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-all focus:outline-none"
+                            title="Click to toggle user status (Active / Blocked)"
+                          >
+                            {renderUserStatusBadge(doc.userStatus)}
+                          </button>
+                        }
+                      />
                     </TableCell>
 
                     {/* Approval Status */}
@@ -447,6 +477,9 @@ export default function DoctorTable({
                       <div className="flex items-center justify-end gap-1.5">
                         {/* Eye Icon Column - Details Modal */}
                         <DoctorDetailsModal doctor={doc} />
+
+                        {/* Edit Doctor Modal */}
+                        <UpdateDoctorModal doctor={doc} />
 
                         {/* Approval Status Action */}
                         <UpdateApprovalStatusModal

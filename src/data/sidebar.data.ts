@@ -34,6 +34,7 @@ export const navItems: INavItem[] = [
   { name: "Medical Reports", href: "/reports", icon: FileText },
   { name: "Medicines", href: "/medicines", icon: Link2 },
   { name: "Hotels", href: "/hotels", icon: Hotel },
+  { name: "Blogs", href: "/blogs", icon: FileText },
   { name: "Health Tips", href: "/health-tips", icon: Lightbulb },
   { name: "Tutorials", href: "/tutorials", icon: PlaySquare },
   { name: "Supports", href: "/supports", icon: LifeBuoy },
