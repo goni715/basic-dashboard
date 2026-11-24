@@ -7,6 +7,7 @@ import {
   IGetBlogsResponse,
   IBlogQueryParams,
   ICreateBlogPayload,
+  IUpdateBlogPayload,
 } from "@/types/blog.type";
 
 export const blogApi = apiSlice.injectEndpoints({
@@ -85,7 +86,72 @@ export const blogApi = apiSlice.injectEndpoints({
         }
       },
     }),
+
+    updateBlog: builder.mutation<
+      { success: boolean; message: string; data: any },
+      IUpdateBlogPayload
+    >({
+      query: ({ id, data }) => {
+        let body: any = data;
+        if (!(data instanceof FormData)) {
+          const formData = new FormData();
+          Object.keys(data).forEach((key) => {
+            const val = (data as any)[key];
+            if (val !== undefined && val !== null) {
+              formData.append(key, val);
+            }
+          });
+          body = formData;
+        }
+        return {
+          url: `/blog/update-blog/${id}`,
+          method: "PATCH",
+          body,
+        };
+      },
+      invalidatesTags: (result) => (result?.success ? [TagTypes.BLOGS] : []),
+      async onQueryStarted(_arg, { queryFulfilled }) {
+        try {
+          const res = await queryFulfilled;
+          SuccessToast(res?.data?.message || "Blog updated successfully");
+        } catch (err: any) {
+          const message =
+            err?.error?.data?.message ||
+            err?.message ||
+            "Failed to update blog";
+          ErrorToast(message);
+        }
+      },
+    }),
+
+    deleteBlog: builder.mutation<
+      { success: boolean; message: string; data: any },
+      string
+    >({
+      query: (id) => ({
+        url: `/blog/delete-blog/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: (result) => (result?.success ? [TagTypes.BLOGS] : []),
+      async onQueryStarted(_arg, { queryFulfilled }) {
+        try {
+          const res = await queryFulfilled;
+          SuccessToast(res?.data?.message || "Blog deleted successfully");
+        } catch (err: any) {
+          const message =
+            err?.error?.data?.message ||
+            err?.message ||
+            "Failed to delete blog";
+          ErrorToast(message);
+        }
+      },
+    }),
   }),
 });
 
-export const { useGetBlogsQuery, useCreateBlogMutation } = blogApi;
+export const {
+  useGetBlogsQuery,
+  useCreateBlogMutation,
+  useUpdateBlogMutation,
+  useDeleteBlogMutation,
+} = blogApi;

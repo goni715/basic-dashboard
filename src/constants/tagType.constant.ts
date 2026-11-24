@@ -18,6 +18,8 @@ const TagTypes = {
     AGENT_PATIENTS: "AgentPatients",
     APPOINTMENTS: "Appointments",
     BLOGS: "Blogs",
+    TIP_CATEGORIES: "TipCategories",
+    HEALTH_TIPS: "HealthTips",
 } as const;
 
 export default TagTypes;

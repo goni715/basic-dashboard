@@ -3,7 +3,6 @@ import {
   Building2,
   Users,
   Stethoscope,
-  KeyRound,
   Calendar,
   FileText,
   Link2,
@@ -18,6 +17,7 @@ import {
   UserCheck,
   ClipboardList,
   LifeBuoy,
+  FolderTree,
 } from "lucide-react";
 import type { INavItem } from "@/types/sidebar.type";
 
@@ -35,6 +35,7 @@ export const navItems: INavItem[] = [
   { name: "Medicines", href: "/medicines", icon: Link2 },
   { name: "Hotels", href: "/hotels", icon: Hotel },
   { name: "Blogs", href: "/blogs", icon: FileText },
+  { name: "Tip Categories", href: "/tip-categories", icon: FolderTree },
   { name: "Health Tips", href: "/health-tips", icon: Lightbulb },
   { name: "Tutorials", href: "/tutorials", icon: PlaySquare },
   { name: "Supports", href: "/supports", icon: LifeBuoy },

@@ -19,13 +19,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import RichTextEditor from "@/components/common/RichTextEditor";
 import { ErrorToast } from "@/helpers/ValidationHelper";
 import { useCreateBlogMutation } from "@/redux/features/blog/blogApi";
@@ -36,7 +29,6 @@ export default function CreateBlogPage() {
 
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
-  const [status, setStatus] = useState<"published" | "draft">("published");
   const [content, setContent] = useState("");
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -72,8 +64,8 @@ export default function CreateBlogPage() {
     }
   };
 
-  const handleSubmit = async (submitStatus?: "published" | "draft") => {
-    const finalStatus = submitStatus || status;
+  const handleSubmit = async (submitStatus: "published" | "draft" = "published") => {
+    const finalStatus = submitStatus;
 
     if (!selectedImage) {
       ErrorToast("Please select a featured image for the blog");
@@ -291,31 +283,6 @@ export default function CreateBlogPage() {
             </div>
           </div>
 
-          {/* Status Selection */}
-          <div className="space-y-1.5 max-w-xs">
-            <Label className="text-sm font-semibold text-slate-800">
-              Publish Status
-            </Label>
-            <Select
-              value={status}
-              onValueChange={(val) => {
-                if (val) setStatus(val as "published" | "draft");
-              }}
-            >
-              <SelectTrigger className="w-full bg-white border-slate-200 rounded-xl h-11 text-sm shadow-2xs cursor-pointer">
-                <SelectValue placeholder="Select Status" />
-              </SelectTrigger>
-              <SelectContent className="rounded-xl border-slate-100 shadow-xl bg-white">
-                <SelectItem value="published" className="cursor-pointer text-sm">
-                  Published (Visible to users)
-                </SelectItem>
-                <SelectItem value="draft" className="cursor-pointer text-sm">
-                  Draft (Hidden)
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
           {/* Rich Content Editor (Like privacy-policy page) */}
           <div className="space-y-2">
             <Label className="text-sm font-semibold text-slate-800 flex items-center justify-between">
@@ -344,9 +311,6 @@ export default function CreateBlogPage() {
           )}
 
           <div className="space-y-2 border-b border-slate-100 pb-4">
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-              {status.toUpperCase()}
-            </span>
             <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
               {title || "Untitled Blog Post"}
             </h1>

@@ -62,7 +62,7 @@ export default function BlogFilters({
           <Input
             value={searchValue}
             onChange={handleInputChange}
-            placeholder="Search by title, author, content..."
+            placeholder="Search by title, author..."
             className="pl-9 pr-9 bg-white border-slate-200 rounded-xl h-10 py-2 w-full text-sm shadow-2xs focus-visible:ring-2 focus-visible:ring-blue-500/20"
           />
           {searchValue && (

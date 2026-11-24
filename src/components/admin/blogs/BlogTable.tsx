@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
 import {
   FileText,
   Calendar,
@@ -9,6 +11,10 @@ import {
   Clock,
   Sparkles,
   BookOpen,
+  Edit,
+  Trash2,
+  Archive,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -20,8 +26,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { IBlog, IBlogPaginationMeta } from "@/types/blog.type";
 import BlogDetailsModal from "./BlogDetailsModal";
+import ChangeBlogStatusModal from "@/components/modal/blog/ChangeBlogStatusModal";
+import { useDeleteBlogMutation } from "@/redux/features/blog/blogApi";
 
 interface BlogTableProps {
   blogs: IBlog[];
@@ -44,6 +60,22 @@ export default function BlogTable({
   limit = 10,
   onLimitChange,
 }: BlogTableProps) {
+  const [blogToDelete, setBlogToDelete] = useState<IBlog | null>(null);
+  const [deleteBlog, { isLoading: isDeleting }] = useDeleteBlogMutation();
+
+  const handleDeleteConfirm = async () => {
+    if (!blogToDelete) return;
+    const id = blogToDelete._id || blogToDelete.id;
+    if (!id) return;
+
+    try {
+      await deleteBlog(id).unwrap();
+      setBlogToDelete(null);
+    } catch {
+      // Handled via onQueryStarted in blogApi
+    }
+  };
+
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "N/A";
     try {
@@ -65,6 +97,14 @@ export default function BlogTable({
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           Published
+        </span>
+      );
+    }
+    if (s === "archived") {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+          <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
+          Archived
         </span>
       );
     }
@@ -156,7 +196,7 @@ export default function BlogTable({
                     <div className="h-6 w-20 bg-slate-200 rounded-full" />
                   </TableCell>
                   <TableCell className="text-right px-6">
-                    <div className="h-8 w-8 bg-slate-200 rounded-lg ml-auto" />
+                    <div className="h-8 w-20 bg-slate-200 rounded-lg ml-auto" />
                   </TableCell>
                 </TableRow>
               ))
@@ -242,15 +282,50 @@ export default function BlogTable({
                       </div>
                     </TableCell>
 
-                    {/* Status */}
+                    {/* Status (Clickable status change modal) */}
                     <TableCell className="px-4 whitespace-nowrap">
-                      {renderStatusBadge(blog.status)}
+                      <ChangeBlogStatusModal
+                        blog={blog}
+                        trigger={
+                          <button
+                            type="button"
+                            className="group/status inline-flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-all focus:outline-none"
+                            title="Click to change publication status (Published, Draft, Archived)"
+                          >
+                            {renderStatusBadge(blog.status)}
+                          </button>
+                        }
+                      />
                     </TableCell>
 
                     {/* Actions */}
                     <TableCell className="text-right px-6 whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
+                        {/* View Details */}
                         <BlogDetailsModal blog={blog} />
+
+                        {/* Edit Blog (Redirects to /blogs/edit/:id) */}
+                        <Link href={`/blogs/edit/${id}`}>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 w-8 p-0 border-blue-200 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg shadow-2xs transition-colors cursor-pointer"
+                            title="Edit Blog"
+                          >
+                            <Edit className="h-3.5 w-3.5" />
+                          </Button>
+                        </Link>
+
+                        {/* Delete Blog */}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setBlogToDelete(blog)}
+                          className="h-8 w-8 p-0 border-rose-200 text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg shadow-2xs transition-colors cursor-pointer"
+                          title="Delete Blog"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -317,6 +392,58 @@ export default function BlogTable({
           </div>
         </div>
       )}
+
+      {/* Delete Confirmation Modal */}
+      <Dialog
+        open={Boolean(blogToDelete)}
+        onOpenChange={(open) => !open && setBlogToDelete(null)}
+      >
+        <DialogContent className="sm:max-w-[420px] p-6 rounded-2xl bg-white border border-slate-100 shadow-2xl">
+          <DialogHeader className="gap-2">
+            <div className="h-10 w-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center mb-1">
+              <Trash2 className="h-5 w-5" />
+            </div>
+            <DialogTitle className="text-lg font-bold text-slate-900">
+              Delete Blog Article?
+            </DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+              Are you sure you want to delete{" "}
+              <span className="font-semibold text-slate-800">
+                "{blogToDelete?.title}"
+              </span>
+              ? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="mt-4 flex flex-col sm:flex-row gap-2 sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isDeleting}
+              onClick={() => setBlogToDelete(null)}
+              className="rounded-xl border-slate-200 text-xs font-semibold cursor-pointer"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={isDeleting}
+              onClick={handleDeleteConfirm}
+              className="rounded-xl text-xs font-semibold cursor-pointer bg-rose-600 hover:bg-rose-700"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                  Deleting...
+                </>
+              ) : (
+                "Delete Article"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

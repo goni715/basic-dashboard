@@ -1,4 +1,4 @@
-export type TBlogStatus = "draft" | "published" | string;
+export type TBlogStatus = "draft" | "published" | "archived" | string;
 
 export interface IBlog {
   _id?: string;
@@ -40,6 +40,11 @@ export interface ICreateBlogPayload {
   title: string;
   author: string;
   content: string;
-  status?: "draft" | "published";
+  status?: "draft" | "published" | "archived";
   image?: File | null | string;
+}
+
+export interface IUpdateBlogPayload {
+  id: string;
+  data: Partial<ICreateBlogPayload> | FormData;
 }
