@@ -141,3 +141,9 @@ export interface IUpdateRevenuePayload {
   patientId: string;
   revenue: number;
 }
+
+export interface IUpdatePatientStatusByAdminPayload {
+  patientId: string;
+  status: string;
+}
+

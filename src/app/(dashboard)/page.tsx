@@ -36,11 +36,11 @@ export default function Home() {
           <StatsGrid />
           <ActivityChart />
           <ModuleOverview />
-
+{/* 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <RecentActivities />
             <PendingActions />
-          </div>
+          </div> */}
 
           <QuickActions />
         </>

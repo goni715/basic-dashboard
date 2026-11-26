@@ -16,6 +16,7 @@ import {
   MoreVertical,
   Banknote,
   Coins,
+  Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -42,6 +43,7 @@ import AgentPatientDetailsModal from "./AgentPatientDetailsModal";
 import ManageCommissionModal from "./ManageCommissionModal";
 import ManagePaymentStatusModal from "./ManagePaymentStatusModal";
 import ManageRevenueModal from "./ManageRevenueModal";
+import ManagePatientStatusModal from "./ManagePatientStatusModal";
 
 interface AgentPatientTableProps {
   patientCases?: IAgentPatient[];
@@ -67,6 +69,7 @@ export default function AgentPatientTable({
   const [activeRevenueCase, setActiveRevenueCase] = useState<IAgentPatient | null>(null);
   const [activeCommissionCase, setActiveCommissionCase] = useState<IAgentPatient | null>(null);
   const [activePaymentStatusCase, setActivePaymentStatusCase] = useState<IAgentPatient | null>(null);
+  const [activeStatusCase, setActiveStatusCase] = useState<IAgentPatient | null>(null);
 
   const getInitials = (name?: string) => {
     if (!name) return "PT";
@@ -418,7 +421,14 @@ export default function AgentPatientTable({
 
                     {/* Status */}
                     <TableCell className="whitespace-nowrap">
-                      {renderStatusBadge(patientCase.status)}
+                      <button
+                        type="button"
+                        onClick={() => setActiveStatusCase(patientCase)}
+                        className="cursor-pointer transition-transform hover:scale-105 inline-block text-left"
+                        title="Click to update status"
+                      >
+                        {renderStatusBadge(patientCase.status)}
+                      </button>
                     </TableCell>
 
                     {/* Actions */}
@@ -443,6 +453,15 @@ export default function AgentPatientTable({
                             sideOffset={4}
                             className="w-48 p-1.5 rounded-xl border border-slate-100 bg-white shadow-xl text-xs space-y-0.5"
                           >
+                            {/* Update Status Action */}
+                            <DropdownMenuItem
+                              onClick={() => setActiveStatusCase(patientCase)}
+                              className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:text-sky-600 hover:bg-sky-50 cursor-pointer font-medium transition-colors"
+                            >
+                              <Activity className="h-3.5 w-3.5 text-sky-600 shrink-0" />
+                              <span>Update Case Status</span>
+                            </DropdownMenuItem>
+
                             {/* Revenue Action */}
                             <DropdownMenuItem
                               onClick={() => setActiveRevenueCase(patientCase)}
@@ -564,6 +583,14 @@ export default function AgentPatientTable({
           patientCase={activePaymentStatusCase}
           open={Boolean(activePaymentStatusCase)}
           onOpenChange={(open) => !open && setActivePaymentStatusCase(null)}
+        />
+      )}
+
+      {activeStatusCase && (
+        <ManagePatientStatusModal
+          patientCase={activeStatusCase}
+          open={Boolean(activeStatusCase)}
+          onOpenChange={(open) => !open && setActiveStatusCase(null)}
         />
       )}
     </div>

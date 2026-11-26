@@ -5,6 +5,7 @@ import { IParam } from "@/types/global.type";
 import {
   IGetAppointmentsResponse,
   IGetAppointmentStatsResponse,
+  IGetAppointmentMonthlyOverviewResponse,
   IAppointmentQueryParams,
 } from "@/types/admin-appointment.type";
 
@@ -55,8 +56,35 @@ export const appointmentApi = apiSlice.injectEndpoints({
       }),
       providesTags: [TagTypes.APPOINTMENTS],
     }),
+
+    getAppointmentMonthlyOverview: builder.query<
+      IGetAppointmentMonthlyOverviewResponse,
+      { year?: number | string } | number | string | void
+    >({
+      query: (args) => {
+        const params = new URLSearchParams();
+        let yearParam: number | string | undefined;
+        if (typeof args === "number" || typeof args === "string") {
+          yearParam = args;
+        } else if (args && typeof args === "object" && (args as any).year) {
+          yearParam = (args as any).year;
+        }
+        if (yearParam) {
+          params.append("year", String(yearParam));
+        }
+        return {
+          url: "/appointment/monthly-overview",
+          method: "GET",
+          params: params,
+        };
+      },
+      providesTags: [TagTypes.APPOINTMENTS],
+    }),
   }),
 });
 
-export const { useGetAppointmentsQuery, useGetAppointmentStatsQuery } =
-  appointmentApi;
+export const {
+  useGetAppointmentsQuery,
+  useGetAppointmentStatsQuery,
+  useGetAppointmentMonthlyOverviewQuery,
+} = appointmentApi;

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { apiSlice } from "../api/apiSlice";
 import TagTypes from "@/constants/tagType.constant";
-import { IDashboardStatsResponse } from "@/types/dashboard";
+import { IDashboardStatsResponse, IModuleOverviewResponse } from "@/types/dashboard";
 
 export const dashboardApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
@@ -12,7 +12,14 @@ export const dashboardApi = apiSlice.injectEndpoints({
       }),
       providesTags: [TagTypes.DASHBOARD, TagTypes.SHOPS, TagTypes.USERS],
     }),
+    getModuleOverview: builder.query<IModuleOverviewResponse, void>({
+      query: () => ({
+        url: "/dashboard/module-overview",
+        method: "GET",
+      }),
+      providesTags: [TagTypes.DASHBOARD],
+    }),
   }),
 });
 
-export const { useGetStatsQuery } = dashboardApi;
+export const { useGetStatsQuery, useGetModuleOverviewQuery } = dashboardApi;

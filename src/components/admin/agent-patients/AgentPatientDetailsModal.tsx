@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import TakaIcon from "@/components/icons/TakaIcon";
 import { IAgentPatient } from "@/types/agent-patient.type";
+import ManagePatientStatusModal from "./ManagePatientStatusModal";
 
 interface AgentPatientDetailsModalProps {
   patientCase: IAgentPatient;
@@ -129,6 +130,19 @@ export default function AgentPatientDetailsModal({
                 >
                   {formatStatus(patientCase.status)}
                 </span>
+                <ManagePatientStatusModal
+                  patientCase={patientCase}
+                  trigger={
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-colors cursor-pointer shadow-2xs"
+                      title="Update patient case status"
+                    >
+                      <Activity className="h-3 w-3 text-blue-600" />
+                      <span>Update Status</span>
+                    </button>
+                  }
+                />
               </div>
               <div className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-3">
                 {patientCase.age && <span>Age: <strong className="text-slate-800">{patientCase.age} yrs</strong></span>}

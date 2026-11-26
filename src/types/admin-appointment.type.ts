@@ -94,3 +94,26 @@ export interface IAppointmentQueryParams {
   sortOrder?: "asc" | "desc";
   [key: string]: any;
 }
+
+export interface IAppointmentMonthlyItem {
+  month: string;
+  monthNumber: number;
+  appointments: number;
+  pending?: number;
+  confirmed?: number;
+  completed?: number;
+  cancelled?: number;
+}
+
+export interface IAppointmentMonthlyOverviewData {
+  year: number;
+  totalAppointments: number;
+  monthlyData: IAppointmentMonthlyItem[];
+}
+
+export interface IGetAppointmentMonthlyOverviewResponse {
+  success: boolean;
+  message: string;
+  data: IAppointmentMonthlyOverviewData;
+}
+

@@ -1,80 +1,177 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Tooltip, Legend } from "recharts";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { useMemo, useState } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Legend,
+} from "recharts";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
+import { ChevronDown, Loader2 } from "lucide-react";
+import { useGetAppointmentMonthlyOverviewQuery } from "@/redux/features/appointment/appointmentApi";
 
-const chartData = [
-  { month: "Jan", appointments: 170, medicine: 0, reports: 0, travel: 0, support: 0 },
-  { month: "Feb", appointments: 210, medicine: 0, reports: 0, travel: 0, support: 0 },
-  { month: "Mar", appointments: 190, medicine: 0, reports: 0, travel: 0, support: 0 },
-  { month: "Apr", appointments: 240, medicine: 0, reports: 0, travel: 0, support: 0 },
-  { month: "May", appointments: 275, medicine: 0, reports: 0, travel: 0, support: 0 },
-  { month: "Jun", appointments: 330, medicine: 0, reports: 0, travel: 0, support: 0 },
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
 ];
 
 const chartConfig = {
   appointments: {
-    label: "Appointments",
-    color: "#3b82f6", // blue-500
-  },
-  medicine: {
-    label: "Medicine",
-    color: "#14b8a6", // teal-500
-  },
-  reports: {
-    label: "Reports",
-    color: "#22c55e", // green-500
-  },
-  travel: {
-    label: "Travel",
-    color: "#a855f7", // purple-500
-  },
-  support: {
-    label: "Support",
+    label: "appointments",
     color: "#f97316", // orange-500
   },
 } satisfies ChartConfig;
 
-export default function () {
+export default function ActivityChart() {
+  const currentYear = new Date().getFullYear();
+  const [selectedYear, setSelectedYear] = useState<number>(currentYear);
+
+  const availableYears = useMemo(() => {
+    return [
+      currentYear - 2,
+      currentYear - 1,
+      currentYear,
+      currentYear + 1,
+      currentYear + 2,
+    ];
+  }, [currentYear]);
+
+  const { data, isLoading, isFetching } = useGetAppointmentMonthlyOverviewQuery({
+    year: selectedYear,
+  });
+
+  const chartData = useMemo(() => {
+    if (data?.data?.monthlyData && data.data.monthlyData.length > 0) {
+      return data.data.monthlyData.map((item) => ({
+        month: item.month,
+        appointments: item.appointments || 0,
+        pending: item.pending || 0,
+        confirmed: item.confirmed || 0,
+        completed: item.completed || 0,
+        cancelled: item.cancelled || 0,
+      }));
+    }
+    return MONTH_NAMES.map((m) => ({
+      month: m,
+      appointments: 0,
+      pending: 0,
+      confirmed: 0,
+      completed: 0,
+      cancelled: 0,
+    }));
+  }, [data]);
+
+  const totalAppointments = data?.data?.totalAppointments ?? 0;
+
   return (
-    <Card className="rounded-2xl border-none shadow-sm h-full">
-      <CardHeader className="pb-4">
-        <CardTitle className="text-lg font-bold text-slate-900">Monthly Activity Overview</CardTitle>
-        <CardDescription className="text-slate-500 font-medium">
-          Appointments, medicine requests, reports, travel requests, and support tickets.
-        </CardDescription>
+    <Card className="rounded-2xl border-none shadow-sm h-full bg-white">
+      <CardHeader className="pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <CardTitle className="text-lg font-bold text-slate-900 tracking-tight">
+            Monthly Activity Overview
+          </CardTitle>
+          <CardDescription className="text-slate-500 font-medium text-xs mt-0.5">
+            Overview of patient appointments across 12 months for {selectedYear}.
+          </CardDescription>
+        </div>
+
+        {/* Year Selector & Summary Badge */}
+        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-orange-50 text-orange-700 border border-orange-200/60 shadow-2xs">
+            Total: <strong>{totalAppointments}</strong>
+          </span>
+
+          <div className="relative">
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(Number(e.target.value))}
+              disabled={isLoading || isFetching}
+              className="text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-800 hover:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 cursor-pointer pr-7 appearance-none shadow-2xs transition-colors"
+              title="Select Year for Monthly Overview"
+            >
+              {availableYears.map((yr) => (
+                <option key={yr} value={yr}>
+                  {yr}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
+
+          {isFetching && (
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-orange-500 shrink-0" />
+          )}
+        </div>
       </CardHeader>
+
       <CardContent>
-        <div className="h-[250px] w-full">
+        <div className="h-[260px] w-full">
           <ChartContainer config={chartConfig} className="h-full w-full">
-            <BarChart accessibilityLayer data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis 
-                dataKey="month" 
-                tickLine={false} 
-                axisLine={false} 
-                tickMargin={10} 
-                fontSize={12} 
-                tick={{ fill: '#64748b' }}
+            <BarChart
+              accessibilityLayer
+              data={chartData}
+              margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+            >
+              <CartesianGrid
+                vertical={false}
+                strokeDasharray="3 3"
+                stroke="#f1f5f9"
               />
-              <YAxis 
-                tickLine={false} 
-                axisLine={false} 
-                tickMargin={10} 
-                fontSize={12} 
-                tick={{ fill: '#64748b' }}
+              <XAxis
+                dataKey="month"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={10}
+                fontSize={12}
+                tick={{ fill: "#64748b" }}
               />
-              <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dashed" />} />
-              <Legend iconType="square" wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }} />
-              {/* Note: The image shows only one yellow/orange bar per month, although legend has multiple. 
-                  I'll implement the multiple bars but give them small/zero data if we want to match exactly, 
-                  but here I'm using the orange bar for "Appointments" to match visual or just keeping "support" orange */}
-              <Bar dataKey="appointments" fill="var(--color-support)" radius={2} barSize={10} />
-              {/* <Bar dataKey="medicine" fill="var(--color-medicine)" radius={4} barSize={10} />
-              <Bar dataKey="reports" fill="var(--color-reports)" radius={4} barSize={10} />
-              <Bar dataKey="travel" fill="var(--color-travel)" radius={4} barSize={10} />
-              <Bar dataKey="support" fill="var(--color-support)" radius={4} barSize={10} /> */}
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                tickMargin={10}
+                fontSize={12}
+                tick={{ fill: "#64748b" }}
+                allowDecimals={false}
+              />
+              <ChartTooltip
+                cursor={{ fill: "rgba(249, 115, 22, 0.05)" }}
+                content={<ChartTooltipContent indicator="dashed" />}
+              />
+              <Legend
+                iconType="square"
+                wrapperStyle={{ fontSize: "12px", paddingTop: "12px" }}
+              />
+              <Bar
+                dataKey="appointments"
+                fill="var(--color-appointments)"
+                radius={[3, 3, 0, 0]}
+                barSize={12}
+              />
             </BarChart>
           </ChartContainer>
         </div>

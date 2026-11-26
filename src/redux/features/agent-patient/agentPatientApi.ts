@@ -11,6 +11,7 @@ import {
   IUpdateAgentPaymentStatusPayload,
   IUpdateSubAgentPaymentStatusPayload,
   IUpdateRevenuePayload,
+  IUpdatePatientStatusByAdminPayload,
 } from "@/types/agent-patient.type";
 
 export const agentPatientApi = apiSlice.injectEndpoints({
@@ -201,6 +202,35 @@ export const agentPatientApi = apiSlice.injectEndpoints({
         }
       },
     }),
+
+    // 6. Update Patient Status by Admin
+    updatePatientStatusByAdmin: builder.mutation<
+      { success: boolean; message: string; data: any },
+      IUpdatePatientStatusByAdminPayload
+    >({
+      query: ({ patientId, status }) => ({
+        url: `/agent-patient/update-status/by-admin/${patientId}`,
+        method: "PATCH",
+        body: {
+          status,
+        },
+      }),
+      invalidatesTags: (result) => (result?.success ? [TagTypes.AGENT_PATIENTS] : []),
+      async onQueryStarted(_arg, { queryFulfilled }) {
+        try {
+          const res = await queryFulfilled;
+          SuccessToast(
+            res?.data?.message || "Patient case status updated successfully by admin"
+          );
+        } catch (err: any) {
+          const message =
+            err?.error?.data?.message ||
+            err?.message ||
+            "Failed to update patient case status";
+          ErrorToast(message);
+        }
+      },
+    }),
   }),
 });
 
@@ -211,4 +241,5 @@ export const {
   useUpdateAgentPaymentStatusMutation,
   useUpdateSubAgentPaymentStatusMutation,
   useUpdateRevenueMutation,
+  useUpdatePatientStatusByAdminMutation,
 } = agentPatientApi;
