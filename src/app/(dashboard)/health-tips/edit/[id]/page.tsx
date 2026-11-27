@@ -55,6 +55,14 @@ export default function EditHealthTipPage() {
     useGetCategoryDropdownQuery();
   const categories = dropdownResponse?.data || [];
 
+  const categoryItems = React.useMemo(() => {
+    const map: Record<string, string> = {};
+    categories.forEach((cat) => {
+      map[cat._id] = cat.name;
+    });
+    return map;
+  }, [categories]);
+
   // Single tip query & fallback to all tips query if single tip route is not available
   const { data: singleTipResponse, isLoading: isSingleLoading } =
     useGetSingleHealthTipQuery(id, { skip: !id });
@@ -299,6 +307,7 @@ export default function EditHealthTipPage() {
               Category <span className="text-rose-500">*</span>
             </Label>
             <Select
+              items={categoryItems}
               value={categoryId}
               onValueChange={(val) => {
                 if (val) setCategoryId(val);
@@ -308,7 +317,14 @@ export default function EditHealthTipPage() {
               <SelectTrigger id="edit-tip-category" className="h-11 bg-slate-50/50 border-slate-200 rounded-xl text-sm">
                 <div className="flex items-center gap-2 text-slate-700 truncate">
                   <Tag className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                  <SelectValue placeholder="Select Category" />
+                  <SelectValue placeholder="Select Category">
+                    {(val: any) =>
+                      categoryItems[val] ||
+                      categories.find((c) => c._id === val)?.name ||
+                      (categoryId ? categories.find((c) => c._id === categoryId)?.name : null) ||
+                      "Select Category"
+                    }
+                  </SelectValue>
                 </div>
               </SelectTrigger>
               <SelectContent>

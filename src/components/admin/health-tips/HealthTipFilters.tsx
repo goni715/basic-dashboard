@@ -66,7 +66,12 @@ export default function HealthTipFilters({
             <SelectTrigger className="h-10 text-xs sm:text-sm bg-slate-50/50 border-slate-200 rounded-xl">
               <div className="flex items-center gap-2 text-slate-600 truncate">
                 <Tag className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <SelectValue placeholder="All Categories" />
+                <SelectValue placeholder="All Categories">
+                  {(val: any) => {
+                    if (val === "all" || !val) return "All Categories";
+                    return categories.find((c) => c._id === val)?.name || val;
+                  }}
+                </SelectValue>
               </div>
             </SelectTrigger>
             <SelectContent>
