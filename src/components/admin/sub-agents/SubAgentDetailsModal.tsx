@@ -121,7 +121,24 @@ export default function SubAgentDetailsModal({
                       status === "active" ? "bg-emerald-500" : "bg-slate-400"
                     }`}
                   />
-                  {status.charAt(0).toUpperCase() + status.slice(1)}
+                  Partner: {status.charAt(0).toUpperCase() + status.slice(1)}
+                </span>
+
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                    (subAgent?.userStatus || "active").toLowerCase() === "active"
+                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      : "bg-rose-50 text-rose-700 border border-rose-200"
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      (subAgent?.userStatus || "active").toLowerCase() === "active"
+                        ? "bg-emerald-500"
+                        : "bg-rose-500"
+                    }`}
+                  />
+                  User: {(subAgent?.userStatus || "active").toUpperCase()}
                 </span>
               </div>
             </div>

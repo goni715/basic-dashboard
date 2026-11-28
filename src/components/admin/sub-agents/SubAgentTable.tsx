@@ -10,6 +10,7 @@ import {
   Building2,
   Calendar,
   Briefcase,
+  ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -23,6 +24,7 @@ import {
 } from "@/components/ui/table";
 import { ISubAgent, ISubAgentPaginationMeta } from "@/types/sub-agent.type";
 import SubAgentDetailsModal from "./SubAgentDetailsModal";
+import ChangeSubAgentUserStatusModal from "@/components/modal/sub-agent/ChangeSubAgentUserStatusModal";
 
 interface SubAgentTableProps {
   subAgents?: ISubAgent[];
@@ -75,6 +77,32 @@ export default function SubAgentTable({
       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
         <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
         {status ? status.charAt(0).toUpperCase() + status.slice(1) : "Pending"}
+      </span>
+    );
+  };
+
+  const renderUserStatusBadge = (userStatus?: string) => {
+    const s = (userStatus || "active").toLowerCase();
+    if (s === "active") {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          Active
+        </span>
+      );
+    }
+    if (s === "blocked") {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+          <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+          Blocked
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+        <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
+        {userStatus ? userStatus.charAt(0).toUpperCase() + userStatus.slice(1) : "Pending"}
       </span>
     );
   };
@@ -134,6 +162,9 @@ export default function SubAgentTable({
                 Earnings
               </TableHead>
               <TableHead className="font-semibold text-slate-500 whitespace-nowrap text-xs uppercase tracking-wider">
+                User Status
+              </TableHead>
+              <TableHead className="font-semibold text-slate-500 whitespace-nowrap text-xs uppercase tracking-wider">
                 Status
               </TableHead>
               <TableHead className="font-semibold text-slate-500 text-right whitespace-nowrap px-6 text-xs uppercase tracking-wider">
@@ -176,6 +207,9 @@ export default function SubAgentTable({
                   <TableCell>
                     <div className="h-5 w-16 bg-slate-200 rounded-full" />
                   </TableCell>
+                  <TableCell>
+                    <div className="h-5 w-16 bg-slate-200 rounded-full" />
+                  </TableCell>
                   <TableCell className="text-right px-6">
                     <div className="h-8 w-8 bg-slate-200 rounded-lg ml-auto" />
                   </TableCell>
@@ -184,7 +218,7 @@ export default function SubAgentTable({
             ) : subAgents.length === 0 ? (
               // Empty State
               <TableRow>
-                <TableCell colSpan={9} className="h-64 text-center">
+                <TableCell colSpan={10} className="h-64 text-center">
                   <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto text-slate-500">
                     <div className="h-12 w-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-1">
                       <User className="h-6 w-6" />
@@ -305,7 +339,23 @@ export default function SubAgentTable({
                       </span>
                     </TableCell>
 
-                    {/* Status */}
+                    {/* User Status (Active / Blocked) */}
+                    <TableCell className="whitespace-nowrap">
+                      <ChangeSubAgentUserStatusModal
+                        subAgent={subAgent}
+                        trigger={
+                          <button
+                            type="button"
+                            className="group/status inline-flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-all focus:outline-none"
+                            title="Click to toggle user status (Active / Blocked)"
+                          >
+                            {renderUserStatusBadge(subAgent.userStatus)}
+                          </button>
+                        }
+                      />
+                    </TableCell>
+
+                    {/* Partner Status */}
                     <TableCell className="whitespace-nowrap">
                       {renderStatusBadge(subAgent.status)}
                     </TableCell>
@@ -314,6 +364,20 @@ export default function SubAgentTable({
                     <TableCell className="text-right px-6">
                       <div className="flex items-center justify-end gap-1.5">
                         <SubAgentDetailsModal subAgent={subAgent} />
+
+                        <ChangeSubAgentUserStatusModal
+                          subAgent={subAgent}
+                          trigger={
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-8 w-8 p-0 border-emerald-200 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 rounded-lg shadow-xs transition-colors cursor-pointer"
+                              title="Change User Status (Active / Blocked)"
+                            >
+                              <ShieldCheck className="h-3.5 w-3.5" />
+                            </Button>
+                          }
+                        />
                       </div>
                     </TableCell>
                   </TableRow>

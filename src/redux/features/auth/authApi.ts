@@ -202,7 +202,7 @@ export const authApi = apiSlice.injectEndpoints({
       }),
       invalidatesTags: (result) => {
         if (result?.success) {
-          return [TagTypes.USERS, TagTypes.ADMINS, TagTypes.OWNERS, TagTypes.DOCTORS];
+          return [TagTypes.USERS, TagTypes.ADMINS, TagTypes.OWNERS, TagTypes.DOCTORS, TagTypes.SUB_AGENTS, TagTypes.AGENTS];
         }
         return [];
       },

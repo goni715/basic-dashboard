@@ -20,6 +20,14 @@ const TagTypes = {
     BLOGS: "Blogs",
     TIP_CATEGORIES: "TipCategories",
     HEALTH_TIPS: "HealthTips",
+    PACKAGE_CATEGORIES: "PackageCategories",
+    PACKAGES: "Packages",
+    TEST_REPORTS: "TestReports",
+    REPORTS: "Reports",
+    LABORATORIES: "Laboratories",
+    DIAGNOSTIC_TESTS: "DiagnosticTests",
+    COMPARISONS: "Comparisons",
+    HOTELS: "Hotels",
 } as const;
 
 export default TagTypes;

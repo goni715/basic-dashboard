@@ -18,6 +18,11 @@ import {
   ClipboardList,
   LifeBuoy,
   FolderTree,
+  Package as PackageIcon,
+  Layers,
+  FlaskConical,
+  Microscope,
+  GitCompare,
 } from "lucide-react";
 import type { INavItem } from "@/types/sidebar.type";
 
@@ -33,6 +38,11 @@ export const navItems: INavItem[] = [
   { name: "Hospitals", href: "/hospitals", icon: Building2 },
   { name: "Medical Reports", href: "/reports", icon: FileText },
   { name: "Medicines", href: "/medicines", icon: Link2 },
+  { name: "Package Categories", href: "/package-categories", icon: Layers },
+  { name: "Packages", href: "/packages", icon: PackageIcon },
+  { name: "Cost Comparisons", href: "/cost-comparisons", icon: GitCompare },
+  { name: "Lab Partners", href: "/laboratories", icon: FlaskConical },
+  { name: "Diagnostic Tests", href: "/diagnostic-tests", icon: Microscope },
   { name: "Hotels", href: "/hotels", icon: Hotel },
   { name: "Blogs", href: "/blogs", icon: FileText },
   { name: "Tip Categories", href: "/tip-categories", icon: FolderTree },

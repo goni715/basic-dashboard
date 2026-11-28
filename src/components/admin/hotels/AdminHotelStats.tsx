@@ -1,10 +1,38 @@
+"use client";
+
+import { useGetHotelStatsQuery } from "@/redux/features/hotel/hotelApi";
 import { IAdminHotelStat } from "@/types/admin-hotel.type";
 
 interface AdminHotelStatsProps {
-  stats: IAdminHotelStat[];
+  stats?: IAdminHotelStat[];
 }
 
-export default function ({ stats }: AdminHotelStatsProps) {
+export default function AdminHotelStats({ stats: propStats }: AdminHotelStatsProps) {
+  const { data: statsRes, isLoading } = useGetHotelStatsQuery();
+
+  const stats: IAdminHotelStat[] = propStats || [
+    {
+      title: "Total Hotels",
+      value: isLoading ? "..." : String(statsRes?.data?.totalHotels ?? 0),
+      description: "All hotel records",
+    },
+    {
+      title: "Published Hotels",
+      value: isLoading ? "..." : String(statsRes?.data?.publishedHotels ?? 0),
+      description: "Visible in patient app",
+    },
+    {
+      title: "Near Hospitals",
+      value: isLoading ? "..." : String(statsRes?.data?.nearHospitals ?? 0),
+      description: "Mapped to hospitals",
+    },
+    {
+      title: "Draft Hotels",
+      value: isLoading ? "..." : String(statsRes?.data?.draftHotels ?? 0),
+      description: "Need review",
+    },
+  ];
+
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
       {stats.map((stat, i) => (

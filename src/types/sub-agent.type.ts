@@ -1,12 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type TSubAgentStatus = "active" | "inactive" | "blocked" | "pending" | string;
+export type TSubAgentUserStatus = "active" | "blocked" | "pending" | string;
 
 export interface ISubAgent {
   _id?: string;
   id?: string;
+  userId?: string;
   refCode?: string;
-  agentUserId?: string;
+  partnerId?: string;
+  agentUserId?: string | null;
   fullName: string;
+  name?: string;
   agencyName?: string;
   email: string;
   phone?: string;
@@ -16,6 +20,7 @@ export interface ISubAgent {
   done?: number;
   earnings?: number;
   status: TSubAgentStatus;
+  userStatus?: TSubAgentUserStatus;
   notes?: string;
   lastActiveAt?: string;
   initials?: string;
