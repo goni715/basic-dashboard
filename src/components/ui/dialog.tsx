@@ -11,16 +11,42 @@ function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
 
-function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
+function DialogTrigger({ children, render, ...props }: DialogPrimitive.Trigger.Props) {
+  if (!render && React.isValidElement(children)) {
+    return (
+      <DialogPrimitive.Trigger
+        data-slot="dialog-trigger"
+        render={children as React.ReactElement}
+        {...props}
+      />
+    );
+  }
+  return (
+    <DialogPrimitive.Trigger data-slot="dialog-trigger" render={render} {...props}>
+      {children}
+    </DialogPrimitive.Trigger>
+  );
 }
 
 function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
 }
 
-function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
-  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
+function DialogClose({ children, render, ...props }: DialogPrimitive.Close.Props) {
+  if (!render && React.isValidElement(children)) {
+    return (
+      <DialogPrimitive.Close
+        data-slot="dialog-close"
+        render={children as React.ReactElement}
+        {...props}
+      />
+    );
+  }
+  return (
+    <DialogPrimitive.Close data-slot="dialog-close" render={render} {...props}>
+      {children}
+    </DialogPrimitive.Close>
+  );
 }
 
 function DialogOverlay({

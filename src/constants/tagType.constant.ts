@@ -28,6 +28,9 @@ const TagTypes = {
     DIAGNOSTIC_TESTS: "DiagnosticTests",
     COMPARISONS: "Comparisons",
     HOTELS: "Hotels",
+    PRODUCTS: "Products",
+    STORE_ORDERS: "StoreOrders",
+    TUTORIALS: "Tutorials",
 } as const;
 
 export default TagTypes;

@@ -12,6 +12,25 @@ export interface ICreateHospitalPayload {
   image?: File | null | string;
 }
 
+export interface IHospitalFacility {
+  _id?: string;
+  icon: string;
+  title: string;
+  subtitle: string;
+}
+
+export interface IHospitalDoctor {
+  _id?: string;
+  name: string;
+  specialty: string;
+  experience?: string;
+  qualification?: string;
+  designation?: string;
+  image?: string;
+  isFeatured?: boolean;
+  isBookable?: boolean;
+}
+
 export interface IHospital {
   _id?: string;
   id?: string;
@@ -28,6 +47,15 @@ export interface IHospital {
   status?: THospitalStatus | string;
   ratings?: number;
   totalReviews?: number;
+  description?: string;
+  about?: string;
+  accreditation?: string;
+  hasBengaliSupport?: boolean;
+  priceLevel?: string;
+  doctorsCount?: number;
+  bedsCount?: number;
+  facilities?: IHospitalFacility[];
+  doctors?: IHospitalDoctor[];
   createdAt?: string;
   updatedAt?: string;
 

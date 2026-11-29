@@ -35,6 +35,7 @@ import { IHospital, IHospitalPaginationMeta } from "@/types/hospital.type";
 import { useDeleteHospitalMutation } from "@/redux/features/hospital/hospitalApi";
 import UpdateHospitalModal from "@/components/modal/hospital/UpdateHospitalModal";
 import ChangeHospitalStatusModal from "@/components/modal/hospital/ChangeHospitalStatusModal";
+import ManageHospitalDoctorsModal from "@/components/modal/hospital/ManageHospitalDoctorsModal";
 
 interface HospitalTableProps {
   hospitals?: IHospital[];
@@ -306,6 +307,7 @@ export default function HospitalTable({
                     {/* Actions */}
                     <TableCell className="text-right px-6">
                       <div className="flex items-center justify-end gap-1.5">
+                        <ManageHospitalDoctorsModal hospital={hospital} />
                         <UpdateHospitalModal hospital={hospital} />
                         <Button
                           size="icon"

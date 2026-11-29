@@ -169,12 +169,12 @@ const CreateHospitalModal = () => {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button className="w-full md:w-auto shrink-0 bg-gradient-to-r from-blue-600 via-cyan-600 to-teal-500 hover:from-blue-700 hover:via-cyan-700 hover:to-teal-600 text-white rounded-xl h-10 shadow-sm shadow-blue-500/20 px-5 font-semibold transition-all duration-200 cursor-pointer" />
+          <Button className="w-full md:w-auto shrink-0 bg-gradient-to-r from-blue-600 via-cyan-600 to-teal-500 hover:from-blue-700 hover:via-cyan-700 hover:to-teal-600 text-white rounded-xl h-10 shadow-sm shadow-blue-500/20 px-5 font-semibold transition-all duration-200 cursor-pointer">
+            <Plus className="mr-2 h-4 w-4" />
+            Add Hospital
+          </Button>
         }
-      >
-        <Plus className="mr-2 h-4 w-4" />
-        Add Hospital
-      </DialogTrigger>
+      />
 
       <DialogContent className="sm:max-w-[720px] p-0 rounded-2xl gap-0 overflow-hidden max-h-[92dvh] flex flex-col bg-white border border-slate-100 shadow-2xl">
         {/* Modal Header */}

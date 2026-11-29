@@ -23,6 +23,8 @@ import {
   FlaskConical,
   Microscope,
   GitCompare,
+  Store,
+  ShoppingBag,
 } from "lucide-react";
 import type { INavItem } from "@/types/sidebar.type";
 
@@ -37,7 +39,15 @@ export const navItems: INavItem[] = [
   { name: "Appointments", href: "/appointments", icon: Calendar },
   { name: "Hospitals", href: "/hospitals", icon: Building2 },
   { name: "Medical Reports", href: "/reports", icon: FileText },
-  { name: "Medicines", href: "/medicines", icon: Link2 },
+  {
+    name: "Medical Store",
+    href: "/medicines/products",
+    icon: Store,
+    children: [
+      { name: "Product Management", href: "/medicines/products", icon: PackageIcon },
+      { name: "Order Management", href: "/medicines/orders", icon: ShoppingBag },
+    ],
+  },
   { name: "Package Categories", href: "/package-categories", icon: Layers },
   { name: "Packages", href: "/packages", icon: PackageIcon },
   { name: "Cost Comparisons", href: "/cost-comparisons", icon: GitCompare },

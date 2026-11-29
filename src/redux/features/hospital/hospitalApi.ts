@@ -216,6 +216,65 @@ export const hospitalApi = apiSlice.injectEndpoints({
         }
       },
     }),
+
+    addHospitalDoctor: builder.mutation<
+      { success: boolean; message: string; data: any },
+      { hospitalId: string; data: FormData | Record<string, any> }
+    >({
+      query: ({ hospitalId, data }) => ({
+        url: `/hospital/add-doctor/${hospitalId}`,
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: (result) => (result?.success ? [TagTypes.HOSPITALS] : []),
+      async onQueryStarted(_arg, { queryFulfilled }) {
+        try {
+          const res = await queryFulfilled;
+          SuccessToast(res?.data?.message || "Doctor added to hospital successfully");
+        } catch (err: any) {
+          ErrorToast(err?.error?.data?.message || err?.message || "Failed to add doctor");
+        }
+      },
+    }),
+
+    updateHospitalDoctor: builder.mutation<
+      { success: boolean; message: string; data: any },
+      { hospitalId: string; doctorId: string; data: FormData | Record<string, any> }
+    >({
+      query: ({ hospitalId, doctorId, data }) => ({
+        url: `/hospital/update-doctor/${hospitalId}/${doctorId}`,
+        method: "PATCH",
+        body: data,
+      }),
+      invalidatesTags: (result) => (result?.success ? [TagTypes.HOSPITALS] : []),
+      async onQueryStarted(_arg, { queryFulfilled }) {
+        try {
+          const res = await queryFulfilled;
+          SuccessToast(res?.data?.message || "Doctor updated successfully");
+        } catch (err: any) {
+          ErrorToast(err?.error?.data?.message || err?.message || "Failed to update doctor");
+        }
+      },
+    }),
+
+    deleteHospitalDoctor: builder.mutation<
+      { success: boolean; message: string; data: any },
+      { hospitalId: string; doctorId: string }
+    >({
+      query: ({ hospitalId, doctorId }) => ({
+        url: `/hospital/delete-doctor/${hospitalId}/${doctorId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: (result) => (result?.success ? [TagTypes.HOSPITALS] : []),
+      async onQueryStarted(_arg, { queryFulfilled }) {
+        try {
+          const res = await queryFulfilled;
+          SuccessToast(res?.data?.message || "Doctor removed successfully");
+        } catch (err: any) {
+          ErrorToast(err?.error?.data?.message || err?.message || "Failed to remove doctor");
+        }
+      },
+    }),
   }),
 });
 
@@ -226,4 +285,7 @@ export const {
   useUpdateHospitalMutation,
   useDeleteHospitalMutation,
   useChangeHospitalStatusMutation,
+  useAddHospitalDoctorMutation,
+  useUpdateHospitalDoctorMutation,
+  useDeleteHospitalDoctorMutation,
 } = hospitalApi;

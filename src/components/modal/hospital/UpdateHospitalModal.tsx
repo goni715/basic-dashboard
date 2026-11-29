@@ -159,24 +159,20 @@ const UpdateHospitalModal = ({ hospital, trigger }: UpdateHospitalModalProps) =>
     }
   };
 
+  const defaultTrigger = (
+    <Button
+      size="icon"
+      variant="ghost"
+      className="h-8 w-8 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg cursor-pointer transition-colors"
+      title="Edit hospital"
+    >
+      <Edit className="h-4 w-4" />
+    </Button>
+  );
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          trigger ? (
-            (trigger as React.ReactElement)
-          ) : (
-            <Button
-              size="icon"
-              variant="ghost"
-              className="h-8 w-8 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg cursor-pointer transition-colors"
-              title="Edit hospital"
-            />
-          )
-        }
-      >
-        {!trigger && <Edit className="h-4 w-4" />}
-      </DialogTrigger>
+      <DialogTrigger render={(trigger as React.ReactElement) || defaultTrigger} />
 
       <DialogContent className="sm:max-w-[720px] p-0 rounded-2xl gap-0 overflow-hidden max-h-[92dvh] flex flex-col bg-white border border-slate-100 shadow-2xl">
         {/* Modal Header */}

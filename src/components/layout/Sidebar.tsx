@@ -29,23 +29,36 @@ export default function Sidebar({
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [settingsExpanded, setSettingsExpanded] = useState(false);
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
+    "Medical Store": true,
+    Settings: false,
+  });
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const desktopScrollRef = useRef<HTMLDivElement>(null);
 
-  // Auto-expand Settings whenever the user is on any /settings route
+  // Auto-expand sections whenever the user is on matching routes
   useEffect(() => {
     if (pathname.startsWith("/settings")) {
-      setSettingsExpanded(true);
+      setExpandedSections((prev) => ({ ...prev, Settings: true }));
+    }
+    if (pathname.startsWith("/medicines") || pathname.startsWith("/medical-store")) {
+      setExpandedSections((prev) => ({ ...prev, "Medical Store": true }));
     }
   }, [pathname]);
+
+  const toggleSection = (name: string) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [name]: !prev[name],
+    }));
+  };
 
   // Restore sidebar scroll position on route change or initial mount
   useEffect(() => {
     if (desktopScrollRef.current && savedSidebarScrollTop > 0) {
       desktopScrollRef.current.scrollTop = savedSidebarScrollTop;
     }
-  }, [pathname, settingsExpanded]);
+  }, [pathname, expandedSections]);
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     savedSidebarScrollTop = e.currentTarget.scrollTop;
@@ -77,10 +90,11 @@ export default function Sidebar({
       >
         {navItems.map((item) => {
           const hasChildren = Boolean(item.children && item.children.length > 0);
+          const isExpanded = Boolean(expandedSections[item.name]);
           const isSectionActive =
             pathname === item.href ||
             (item.href === "/" && pathname === "/") ||
-            (hasChildren && pathname.startsWith("/settings"));
+            (hasChildren && item.children?.some((sub) => pathname === sub.href || pathname.startsWith(sub.href)));
 
           const Icon = item.icon;
 
@@ -89,9 +103,9 @@ export default function Sidebar({
               <div key={item.name} className="flex flex-col">
                 <button
                   type="button"
-                  onClick={() => setSettingsExpanded((prev) => !prev)}
+                  onClick={() => toggleSection(item.name)}
                   className={cn(
-                    "w-full flex items-center justify-between rounded-xl px-4 py-[13px] text-[15px] font-medium transition-all text-left",
+                    "w-full flex items-center justify-between rounded-xl px-4 py-[13px] text-[15px] font-medium transition-all text-left cursor-pointer",
                     isSectionActive
                       ? "bg-slate-100 text-slate-900 font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
@@ -104,18 +118,19 @@ export default function Sidebar({
                   <ChevronDown
                     className={cn(
                       "h-4 w-4 text-slate-400 transition-transform duration-200",
-                      settingsExpanded && "rotate-180 text-slate-700"
+                      isExpanded && "rotate-180 text-slate-700"
                     )}
                   />
                 </button>
 
                 {/* Submenu items */}
-                {settingsExpanded && (
+                {isExpanded && (
                   <div className="mt-1 ml-5 pl-3 border-l-2 border-slate-200/80 flex flex-col gap-1 py-1">
                     {item.children?.map((subItem) => {
                       const isSubActive =
                         pathname === subItem.href ||
-                        (subItem.href === "/settings/general" && pathname === "/settings");
+                        (subItem.href === "/settings/general" && pathname === "/settings") ||
+                        (subItem.href === "/medicines/products" && pathname === "/medicines");
                       const SubIcon = subItem.icon;
 
                       return (
