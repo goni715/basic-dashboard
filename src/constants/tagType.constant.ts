@@ -31,6 +31,7 @@ const TagTypes = {
     PRODUCTS: "Products",
     STORE_ORDERS: "StoreOrders",
     TUTORIALS: "Tutorials",
+    FREE_CONSULTATIONS: "FreeConsultations",
 } as const;
 
 export default TagTypes;

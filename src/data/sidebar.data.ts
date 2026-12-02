@@ -25,6 +25,7 @@ import {
   GitCompare,
   Store,
   ShoppingBag,
+  MessageSquareHeart,
 } from "lucide-react";
 import type { INavItem } from "@/types/sidebar.type";
 
@@ -37,6 +38,7 @@ export const navItems: INavItem[] = [
   { name: "Referral Partners", href: "/sub-agents", icon: UserCheck },
   { name: "Partner Patients", href: "/agent-patients", icon: ClipboardList },
   { name: "Appointments", href: "/appointments", icon: Calendar },
+  { name: "Free Consultations", href: "/free-consultations", icon: MessageSquareHeart },
   { name: "Hospitals", href: "/hospitals", icon: Building2 },
   { name: "Medical Reports", href: "/reports", icon: FileText },
   {
