@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Trash2,
   ChevronLeft,
@@ -13,6 +14,7 @@ import {
   Globe,
   MapPin,
   ExternalLink,
+  Stethoscope,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,7 +37,6 @@ import { IHospital, IHospitalPaginationMeta } from "@/types/hospital.type";
 import { useDeleteHospitalMutation } from "@/redux/features/hospital/hospitalApi";
 import UpdateHospitalModal from "@/components/modal/hospital/UpdateHospitalModal";
 import ChangeHospitalStatusModal from "@/components/modal/hospital/ChangeHospitalStatusModal";
-import ManageHospitalDoctorsModal from "@/components/modal/hospital/ManageHospitalDoctorsModal";
 
 interface HospitalTableProps {
   hospitals?: IHospital[];
@@ -58,6 +59,7 @@ export default function HospitalTable({
   limit = 10,
   onLimitChange,
 }: HospitalTableProps) {
+  const router = useRouter();
   const [hospitalToDelete, setHospitalToDelete] = useState<IHospital | null>(null);
   const [deleteHospital, { isLoading: isDeleting }] = useDeleteHospitalMutation();
 
@@ -139,6 +141,9 @@ export default function HospitalTable({
                 Address
               </TableHead>
               <TableHead className="font-semibold text-slate-500 whitespace-nowrap text-xs uppercase tracking-wider">
+                Doctors
+              </TableHead>
+              <TableHead className="font-semibold text-slate-500 whitespace-nowrap text-xs uppercase tracking-wider">
                 Website
               </TableHead>
               <TableHead className="font-semibold text-slate-500 whitespace-nowrap text-xs uppercase tracking-wider">
@@ -186,7 +191,7 @@ export default function HospitalTable({
             ) : hospitals.length === 0 ? (
               // Empty State
               <TableRow>
-                <TableCell colSpan={6} className="h-64 text-center">
+                <TableCell colSpan={7} className="h-64 text-center">
                   <div className="flex flex-col items-center justify-center gap-2 max-w-sm mx-auto text-slate-500">
                     <div className="h-12 w-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-1">
                       <Building2 className="h-6 w-6" />
@@ -270,6 +275,32 @@ export default function HospitalTable({
                       </div>
                     </TableCell>
 
+                    {/* Doctors */}
+                    <TableCell>
+                      {hospital.doctorsCount && hospital.doctorsCount > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const hospitalId = hospital._id || hospital.id;
+                            if (!hospitalId) return;
+                            const params = new URLSearchParams();
+                            params.set("hospitalName", hospital.name);
+                            router.push(`/hospitals/${hospitalId}/doctors?${params.toString()}`);
+                          }}
+                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-2.5 text-xs font-bold text-teal-700 hover:bg-teal-100 cursor-pointer transition-colors"
+                          title={`View ${hospital.doctorsCount} doctors from ${hospital.name}`}
+                        >
+                          <Stethoscope className="h-3.5 w-3.5" />
+                          {hospital.doctorsCount}
+                        </button>
+                      ) : (
+                        <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-400">
+                          <Stethoscope className="h-3.5 w-3.5" />
+                          0
+                        </span>
+                      )}
+                    </TableCell>
+
                     {/* Website */}
                     <TableCell>
                       {hospital.website ? (
@@ -307,7 +338,6 @@ export default function HospitalTable({
                     {/* Actions */}
                     <TableCell className="text-right px-6">
                       <div className="flex items-center justify-end gap-1.5">
-                        <ManageHospitalDoctorsModal hospital={hospital} />
                         <UpdateHospitalModal hospital={hospital} />
                         <Button
                           size="icon"

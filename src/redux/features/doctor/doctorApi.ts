@@ -3,7 +3,11 @@ import { apiSlice } from "../api/apiSlice";
 import TagTypes from "@/constants/tagType.constant";
 import { ErrorToast, SuccessToast } from "@/helpers/ValidationHelper";
 import { IParam } from "@/types/global.type";
-import { IGetDoctorsResponse, IDoctorQueryParams } from "@/types/doctor.type";
+import {
+  IGetDoctorDropdownResponse,
+  IGetDoctorsResponse,
+  IDoctorQueryParams,
+} from "@/types/doctor.type";
 import {
   SetCreateDoctorError,
   SetUpdateDoctorError,
@@ -12,6 +16,14 @@ import {
 
 export const doctorApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
+    getDoctorDropdown: builder.query<IGetDoctorDropdownResponse, void>({
+      query: () => ({
+        url: "/doctor/dropdown",
+        method: "GET",
+      }),
+      providesTags: [TagTypes.DOCTORS],
+    }),
+
     getDoctors: builder.query<
       IGetDoctorsResponse,
       IDoctorQueryParams | IParam[] | Record<string, any> | void
@@ -85,7 +97,7 @@ export const doctorApi = apiSlice.injectEndpoints({
             err?.error?.data?.error ||
             "Something Went Wrong";
           if (status === 500) {
-           // dispatch(SetCreateDoctorError("Something Went Wrong"));
+            // dispatch(SetCreateDoctorError("Something Went Wrong"));
             ErrorToast("Something Went Wrong");
           } else {
             //dispatch(SetCreateDoctorError(message));
@@ -176,7 +188,7 @@ export const doctorApi = apiSlice.injectEndpoints({
         try {
           const res = await queryFulfilled;
           SuccessToast(
-            res?.data?.message || "Doctor approval status updated successfully"
+            res?.data?.message || "Doctor approval status updated successfully",
           );
         } catch (err: any) {
           const message =
@@ -210,7 +222,7 @@ export const doctorApi = apiSlice.injectEndpoints({
         try {
           const res = await queryFulfilled;
           SuccessToast(
-            res?.data?.message || "Doctor status updated successfully"
+            res?.data?.message || "Doctor status updated successfully",
           );
         } catch (err: any) {
           const message =
@@ -225,6 +237,7 @@ export const doctorApi = apiSlice.injectEndpoints({
 });
 
 export const {
+  useGetDoctorDropdownQuery,
   useGetDoctorsQuery,
   useCreateDoctorMutation,
   useUpdateDoctorMutation,

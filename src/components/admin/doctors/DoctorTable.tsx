@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   Trash2,
+  UserMinus,
   ChevronLeft,
   ChevronRight,
   Stethoscope,
@@ -51,6 +52,8 @@ interface DoctorTableProps {
   limit?: number;
   onLimitChange?: (limit: number) => void;
   onRefresh?: () => void;
+  onRemoveFromHospital?: (doctorUserId: string) => Promise<void>;
+  removingDoctorUserId?: string | null;
 }
 
 export default function DoctorTable({
@@ -62,8 +65,12 @@ export default function DoctorTable({
   onPageChange,
   limit = 10,
   onLimitChange,
+  onRemoveFromHospital,
+  removingDoctorUserId,
 }: DoctorTableProps) {
   const [doctorToDelete, setDoctorToDelete] = useState<IDoctor | null>(null);
+  const [doctorToRemoveFromHospital, setDoctorToRemoveFromHospital] =
+    useState<IDoctor | null>(null);
   const [deleteDoctor, { isLoading: isDeleting }] = useDeleteDoctorMutation();
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -90,6 +97,22 @@ export default function DoctorTable({
       setDoctorToDelete(null);
     } catch {
       // Error handled by onQueryStarted in doctorApi
+    }
+  };
+
+  const handleRemoveFromHospital = async () => {
+    if (!doctorToRemoveFromHospital || !onRemoveFromHospital) return;
+    const doctorUserId =
+      doctorToRemoveFromHospital.userId ||
+      doctorToRemoveFromHospital._id ||
+      doctorToRemoveFromHospital.id;
+    if (!doctorUserId) return;
+
+    try {
+      await onRemoveFromHospital(doctorUserId);
+      setDoctorToRemoveFromHospital(null);
+    } catch {
+      // The API mutation displays the error toast.
     }
   };
 
@@ -176,7 +199,8 @@ export default function DoctorTable({
 
   // Pagination bounds
   const totalItems = meta?.total ?? doctors.length;
-  const totalPages = meta?.totalPages ?? Math.max(1, Math.ceil(totalItems / limit));
+  const totalPages =
+    meta?.totalPages ?? Math.max(1, Math.ceil(totalItems / limit));
   const startItem = totalItems === 0 ? 0 : (page - 1) * limit + 1;
   const endItem = Math.min(page * limit, totalItems);
 
@@ -189,7 +213,7 @@ export default function DoctorTable({
             <h2 className="text-lg font-bold text-slate-900 tracking-tight">
               Doctor Profiles
             </h2>
-            
+
             <Badge
               variant="secondary"
               className="bg-blue-50 text-blue-700 hover:bg-blue-50 font-bold px-2 py-0.5 rounded-full text-xs border-0"
@@ -198,7 +222,8 @@ export default function DoctorTable({
             </Badge>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Registered doctors list, approval states, credentials, and verification status.
+            Registered doctors list, approval states, credentials, and
+            verification status.
           </p>
         </div>
 
@@ -310,7 +335,8 @@ export default function DoctorTable({
                         No doctors found
                       </h3>
                       <p className="text-xs text-slate-500">
-                        We could not find any doctor profiles matching your current filters or search terms.
+                        We could not find any doctor profiles matching your
+                        current filters or search terms.
                       </p>
                     </div>
                   </div>
@@ -374,7 +400,9 @@ export default function DoctorTable({
                           {doc.email && (
                             <button
                               type="button"
-                              onClick={() => handleCopy(doc.email, `${docId}-email`)}
+                              onClick={() =>
+                                handleCopy(doc.email, `${docId}-email`)
+                              }
                               className="opacity-0 group-hover/email:opacity-100 transition-opacity text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer shrink-0"
                               title="Copy email"
                             >
@@ -390,7 +418,9 @@ export default function DoctorTable({
                         {/* Phone */}
                         <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium">
                           <Phone className="h-3 w-3 text-slate-400 shrink-0" />
-                          <span className="whitespace-nowrap">{doc.phone || "N/A"}</span>
+                          <span className="whitespace-nowrap">
+                            {doc.phone || "N/A"}
+                          </span>
                         </div>
                       </div>
                     </TableCell>
@@ -402,7 +432,9 @@ export default function DoctorTable({
                           {doc.bmdcNumber}
                         </span>
                       ) : (
-                        <span className="text-xs text-slate-400 font-mono">-</span>
+                        <span className="text-xs text-slate-400 font-mono">
+                          -
+                        </span>
                       )}
                     </TableCell>
 
@@ -420,7 +452,9 @@ export default function DoctorTable({
                           {doc.country}
                         </span>
                       ) : (
-                        <span className="text-slate-400 font-medium italic">N/A</span>
+                        <span className="text-slate-400 font-medium italic">
+                          N/A
+                        </span>
                       )}
                     </TableCell>
 
@@ -496,16 +530,36 @@ export default function DoctorTable({
                           }
                         />
 
-                        {/* Delete Doctor Action */}
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setDoctorToDelete(doc)}
-                          className="h-8 w-8 p-0 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 rounded-lg shadow-xs transition-colors cursor-pointer"
-                          title="Delete Doctor"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
+                        {onRemoveFromHospital ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setDoctorToRemoveFromHospital(doc)}
+                            disabled={
+                              removingDoctorUserId ===
+                              (doc.userId || doc._id || doc.id)
+                            }
+                            className="h-8 w-8 p-0 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 rounded-lg shadow-xs transition-colors cursor-pointer"
+                            title="Remove doctor from hospital"
+                          >
+                            {removingDoctorUserId ===
+                            (doc.userId || doc._id || doc.id) ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <UserMinus className="h-3.5 w-3.5" />
+                            )}
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setDoctorToDelete(doc)}
+                            className="h-8 w-8 p-0 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 rounded-lg shadow-xs transition-colors cursor-pointer"
+                            title="Delete Doctor"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -519,9 +573,11 @@ export default function DoctorTable({
       {/* Pagination Footer */}
       <div className="p-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-50/40 text-xs text-slate-500">
         <div>
-          Showing <span className="font-semibold text-slate-900">{startItem}</span> to{" "}
+          Showing{" "}
+          <span className="font-semibold text-slate-900">{startItem}</span> to{" "}
           <span className="font-semibold text-slate-900">{endItem}</span> of{" "}
-          <span className="font-semibold text-slate-900">{totalItems}</span> doctors
+          <span className="font-semibold text-slate-900">{totalItems}</span>{" "}
+          doctors
         </div>
 
         {onPageChange && totalPages > 1 && (
@@ -602,6 +658,58 @@ export default function DoctorTable({
                 </>
               ) : (
                 <span>Yes, Delete</span>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(doctorToRemoveFromHospital)}
+        onOpenChange={(open) => !open && setDoctorToRemoveFromHospital(null)}
+      >
+        <DialogContent className="sm:max-w-[420px] rounded-2xl p-6 bg-white border-slate-100 shadow-xl">
+          <DialogHeader className="space-y-3">
+            <div className="h-12 w-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+              <UserMinus className="h-6 w-6" />
+            </div>
+            <DialogTitle className="text-lg font-bold text-slate-900 text-center">
+              Remove doctor from hospital?
+            </DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm text-slate-500 text-center">
+              This will unassign{" "}
+              <span className="font-semibold text-slate-900">
+                {doctorToRemoveFromHospital?.fullName ||
+                  doctorToRemoveFromHospital?.name}
+              </span>{" "}
+              from this hospital. The doctor profile will remain unchanged.
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="mt-4 flex flex-row gap-2 justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDoctorToRemoveFromHospital(null)}
+              disabled={Boolean(removingDoctorUserId)}
+              className="rounded-xl h-10 px-4 text-xs font-semibold border-slate-200 hover:bg-slate-50 flex-1"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleRemoveFromHospital}
+              disabled={Boolean(removingDoctorUserId)}
+              className="rounded-xl h-10 px-4 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white flex-1 flex items-center justify-center gap-1.5"
+            >
+              {removingDoctorUserId ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <span>Removing...</span>
+                </>
+              ) : (
+                <span>Remove Doctor</span>
               )}
             </Button>
           </DialogFooter>

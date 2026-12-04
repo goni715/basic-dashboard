@@ -7,6 +7,7 @@ import {
   IGetHospitalsResponse,
   IHospitalQueryParams,
 } from "@/types/hospital.type";
+import { IGetDoctorsResponse } from "@/types/doctor.type";
 import {
   SetCreateHospitalError,
   SetUpdateHospitalError,
@@ -59,6 +60,76 @@ export const hospitalApi = apiSlice.injectEndpoints({
         method: "GET",
       }),
       providesTags: [TagTypes.HOSPITALS],
+    }),
+
+    getDoctorsByHospital: builder.query<
+      IGetDoctorsResponse,
+      { hospitalId: string; page?: number; limit?: number; searchTerm?: string }
+    >({
+      query: ({ hospitalId, page, limit, searchTerm }) => ({
+        url: `/hospital-doctor/doctors-by-hospital/${hospitalId}`,
+        method: "GET",
+        params: {
+          ...(page ? { page } : {}),
+          ...(limit ? { limit } : {}),
+          ...(searchTerm?.trim() ? { searchTerm: searchTerm.trim() } : {}),
+        },
+      }),
+      providesTags: [TagTypes.DOCTORS, TagTypes.HOSPITALS],
+    }),
+
+    assignDoctorToHospital: builder.mutation<
+      { success: boolean; message: string; data: any },
+      { hospitalId: string; doctorUserId: string }
+    >({
+      query: (body) => ({
+        url: "/hospital-doctor/assign-doctor",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (result) =>
+        result?.success ? [TagTypes.HOSPITALS, TagTypes.DOCTORS] : [],
+      async onQueryStarted(_arg, { queryFulfilled }) {
+        try {
+          const res = await queryFulfilled;
+          if (res?.data?.success) {
+            SuccessToast(res?.data?.message || "Doctor assigned to hospital");
+          } else {
+            ErrorToast(res?.data?.message || "Failed to assign doctor");
+          }
+        } catch (err: any) {
+          ErrorToast(
+            err?.error?.data?.message || err?.message || "Failed to assign doctor"
+          );
+        }
+      },
+    }),
+
+    removeDoctorFromHospital: builder.mutation<
+      { success: boolean; message: string; data: any },
+      { hospitalId: string; doctorUserId: string }
+    >({
+      query: (body) => ({
+        url: "/hospital-doctor/remove-doctor",
+        method: "DELETE",
+        body,
+      }),
+      invalidatesTags: (result) =>
+        result?.success ? [TagTypes.HOSPITALS, TagTypes.DOCTORS] : [],
+      async onQueryStarted(_arg, { queryFulfilled }) {
+        try {
+          const res = await queryFulfilled;
+          if (res?.data?.success) {
+            SuccessToast(res?.data?.message || "Doctor removed from hospital");
+          } else {
+            ErrorToast(res?.data?.message || "Failed to remove doctor");
+          }
+        } catch (err: any) {
+          ErrorToast(
+            err?.error?.data?.message || err?.message || "Failed to remove doctor"
+          );
+        }
+      },
     }),
 
     createHospital: builder.mutation({
@@ -281,6 +352,9 @@ export const hospitalApi = apiSlice.injectEndpoints({
 export const {
   useGetHospitalsQuery,
   useGetHospitalByIdQuery,
+  useGetDoctorsByHospitalQuery,
+  useAssignDoctorToHospitalMutation,
+  useRemoveDoctorFromHospitalMutation,
   useCreateHospitalMutation,
   useUpdateHospitalMutation,
   useDeleteHospitalMutation,

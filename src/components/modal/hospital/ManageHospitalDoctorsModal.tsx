@@ -20,10 +20,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { IHospital } from "@/types/hospital.type";
+import { IHospital, IHospitalDoctor } from "@/types/hospital.type";
 import {
   useAddHospitalDoctorMutation,
   useDeleteHospitalDoctorMutation,
+  useGetHospitalByIdQuery,
 } from "@/redux/features/hospital/hospitalApi";
 import { ErrorToast } from "@/helpers/ValidationHelper";
 
@@ -40,7 +41,12 @@ export default function ManageHospitalDoctorsModal({
   const hospitalId = hospital._id || hospital.id || "";
 
   const [addDoctor, { isLoading: isAdding }] = useAddHospitalDoctorMutation();
-  const [deleteDoctor, { isLoading: isDeleting }] = useDeleteHospitalDoctorMutation();
+  const [deleteDoctor, { isLoading: isDeleting }] =
+    useDeleteHospitalDoctorMutation();
+  const { data: hospitalDetailsResponse, isFetching: isFetchingDoctors } =
+    useGetHospitalByIdQuery(hospitalId, {
+      skip: !open || !hospitalId,
+    });
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [formData, setFormData] = useState({
@@ -49,10 +55,19 @@ export default function ManageHospitalDoctorsModal({
     experience: "",
     qualification: "",
     designation: "",
-    image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=800&auto=format&fit=crop",
+    image:
+      "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=800&auto=format&fit=crop",
   });
 
-  const doctors = hospital.doctors || [];
+  const hospitalDetailsPayload = hospitalDetailsResponse?.data;
+  const hospitalDetails = (
+    Array.isArray(hospitalDetailsPayload)
+      ? hospitalDetailsPayload[0]
+      : hospitalDetailsPayload?.hospital || hospitalDetailsPayload
+  ) as IHospital | undefined;
+  const doctors = hospitalDetails?.doctors || hospital.doctors || [];
+  const doctorsCount =
+    hospitalDetails?.doctorsCount ?? hospital.doctorsCount ?? doctors.length;
 
   const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,7 +97,8 @@ export default function ManageHospitalDoctorsModal({
           experience: "",
           qualification: "",
           designation: "",
-          image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=800&auto=format&fit=crop",
+          image:
+            "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=800&auto=format&fit=crop",
         });
         setShowAddForm(false);
       }
@@ -102,13 +118,15 @@ export default function ManageHospitalDoctorsModal({
       className="h-8 gap-1.5 text-xs font-semibold border-teal-200 text-teal-700 hover:bg-teal-50 rounded-lg cursor-pointer"
     >
       <Stethoscope className="h-3.5 w-3.5" />
-      Doctors ({doctors.length})
+      Doctors ({doctorsCount})
     </Button>
   );
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={(trigger as React.ReactElement) || defaultTrigger} />
+      <DialogTrigger
+        render={(trigger as React.ReactElement) || defaultTrigger}
+      />
 
       <DialogContent className="w-[95vw] max-w-2xl p-0 overflow-hidden border-0 bg-white rounded-2xl shadow-xl flex flex-col max-h-[90vh]">
         <DialogHeader className="px-6 py-4 border-b border-slate-100 shrink-0">
@@ -119,7 +137,10 @@ export default function ManageHospitalDoctorsModal({
                 Hospital Doctors: {hospital.name}
               </DialogTitle>
               <p className="text-xs text-slate-500 mt-1">
-                Country: <span className="font-semibold text-slate-700">{hospital.country || "International"}</span>
+                Country:{" "}
+                <span className="font-semibold text-slate-700">
+                  {hospital.country || "International"}
+                </span>
               </p>
             </div>
             <Badge
@@ -136,7 +157,7 @@ export default function ManageHospitalDoctorsModal({
           {/* Header Action / Add Toggle */}
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Assigned Doctors ({doctors.length})
+              Assigned Doctors ({doctorsCount})
             </span>
             <Button
               size="sm"
@@ -166,7 +187,9 @@ export default function ManageHospitalDoctorsModal({
                   <Input
                     required
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, name: e.target.value })
+                    }
                     placeholder="e.g. Dr. Sompong Rattanakorn"
                     className="h-9 bg-white text-xs"
                   />
@@ -174,52 +197,74 @@ export default function ManageHospitalDoctorsModal({
 
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-slate-700">
-                    Specialty / Department <span className="text-rose-500">*</span>
+                    Specialty / Department{" "}
+                    <span className="text-rose-500">*</span>
                   </label>
                   <Input
                     required
                     value={formData.specialty}
-                    onChange={(e) => setFormData({ ...formData, specialty: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, specialty: e.target.value })
+                    }
                     placeholder="e.g. Cardiology"
                     className="h-9 bg-white text-xs"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-700">Experience</label>
+                  <label className="text-xs font-bold text-slate-700">
+                    Experience
+                  </label>
                   <Input
                     value={formData.experience}
-                    onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, experience: e.target.value })
+                    }
                     placeholder="e.g. 15 years experience"
                     className="h-9 bg-white text-xs"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-700">Qualification</label>
+                  <label className="text-xs font-bold text-slate-700">
+                    Qualification
+                  </label>
                   <Input
                     value={formData.qualification}
-                    onChange={(e) => setFormData({ ...formData, qualification: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        qualification: e.target.value,
+                      })
+                    }
                     placeholder="e.g. MD, FACC (USA)"
                     className="h-9 bg-white text-xs"
                   />
                 </div>
 
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="text-xs font-bold text-slate-700">Designation / Title</label>
+                  <label className="text-xs font-bold text-slate-700">
+                    Designation / Title
+                  </label>
                   <Input
                     value={formData.designation}
-                    onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, designation: e.target.value })
+                    }
                     placeholder="e.g. Senior Consultant Cardiologist"
                     className="h-9 bg-white text-xs"
                   />
                 </div>
 
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="text-xs font-bold text-slate-700">Photo URL</label>
+                  <label className="text-xs font-bold text-slate-700">
+                    Photo URL
+                  </label>
                   <Input
                     value={formData.image}
-                    onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, image: e.target.value })
+                    }
                     placeholder="https://..."
                     className="h-9 bg-white text-xs"
                   />
@@ -250,17 +295,27 @@ export default function ManageHospitalDoctorsModal({
           )}
 
           {/* Doctors List */}
-          {doctors.length === 0 ? (
+          {isFetchingDoctors ? (
+            <div className="text-center py-10 border-2 border-dashed border-slate-200 rounded-xl p-4">
+              <Loader2 className="h-7 w-7 text-teal-600 animate-spin mx-auto mb-2" />
+              <p className="text-xs font-semibold text-slate-600">
+                Loading doctors...
+              </p>
+            </div>
+          ) : doctors.length === 0 ? (
             <div className="text-center py-10 border-2 border-dashed border-slate-200 rounded-xl p-4">
               <User className="h-8 w-8 text-slate-300 mx-auto mb-2" />
-              <p className="text-sm font-semibold text-slate-700">No doctors added yet</p>
+              <p className="text-sm font-semibold text-slate-700">
+                No doctors added yet
+              </p>
               <p className="text-xs text-slate-400 mt-0.5">
-                Add prominent doctors under this hospital to display on the medical tourism website.
+                Add prominent doctors under this hospital to display on the
+                medical tourism website.
               </p>
             </div>
           ) : (
             <div className="space-y-3">
-              {doctors.map((doc: any, i: number) => {
+              {doctors.map((doc: IHospitalDoctor, i: number) => {
                 const docId = doc._id || doc.id || String(i);
                 return (
                   <div
@@ -270,14 +325,22 @@ export default function ManageHospitalDoctorsModal({
                     <div className="flex items-center gap-3">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={doc.image || "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=800&auto=format&fit=crop"}
+                        src={
+                          doc.image ||
+                          "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=800&auto=format&fit=crop"
+                        }
                         alt={doc.name}
                         className="w-11 h-11 rounded-full object-cover border border-slate-200 shrink-0"
                       />
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="text-xs font-bold text-slate-900">{doc.name}</h4>
-                          <Badge variant="secondary" className="bg-blue-50 text-blue-700 text-[10px] px-1.5 py-0 font-medium">
+                          <h4 className="text-xs font-bold text-slate-900">
+                            {doc.name}
+                          </h4>
+                          <Badge
+                            variant="secondary"
+                            className="bg-blue-50 text-blue-700 text-[10px] px-1.5 py-0 font-medium"
+                          >
                             {doc.specialty}
                           </Badge>
                         </div>

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export type THospitalStatus = 'draft' | 'published' | 'archive';
+export type THospitalStatus = "draft" | "published" | "archive";
 
 export interface ICreateHospitalPayload {
   name: string;
@@ -21,6 +21,7 @@ export interface IHospitalFacility {
 
 export interface IHospitalDoctor {
   _id?: string;
+  id?: string;
   name: string;
   specialty: string;
   experience?: string;
