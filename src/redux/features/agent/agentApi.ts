@@ -77,7 +77,45 @@ export const agentApi = apiSlice.injectEndpoints({
         }
       },
     }),
+
+    updateAgentApprovalStatus: builder.mutation<
+      { success: boolean; message: string; data: any },
+      {
+        agentId: string;
+        approvalStatus: "approved" | "rejected";
+      }
+    >({
+      query: ({ agentId, approvalStatus }) => ({
+        url: `/agent/approval-status/${agentId}`,
+        method: "PATCH",
+        body: { approvalStatus },
+      }),
+      invalidatesTags: (result) => {
+        if (result?.success) {
+          return [TagTypes.AGENTS];
+        }
+        return [];
+      },
+      async onQueryStarted(_arg, { queryFulfilled }) {
+        try {
+          const res = await queryFulfilled;
+          SuccessToast(
+            res?.data?.message || "Agent approval status updated successfully",
+          );
+        } catch (err: any) {
+          const message =
+            err?.error?.data?.message ||
+            err?.error?.data?.error ||
+            "Failed to update agent approval status";
+          ErrorToast(message);
+        }
+      },
+    }),
   }),
 });
 
-export const { useGetAgentsQuery, useCreateAgentMutation } = agentApi;
+export const {
+  useGetAgentsQuery,
+  useCreateAgentMutation,
+  useUpdateAgentApprovalStatusMutation,
+} = agentApi;

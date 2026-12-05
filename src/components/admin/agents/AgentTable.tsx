@@ -4,7 +4,6 @@ import {
   ChevronLeft,
   ChevronRight,
   User,
-  Loader2,
   Mail,
   Phone,
   Building2,
@@ -22,6 +21,8 @@ import {
 } from "@/components/ui/table";
 import { IAgent, IAgentPaginationMeta } from "@/types/agent.type";
 import AgentDetailsModal from "./AgentDetailsModal";
+import { useChangeStatusMutation } from "@/redux/features/auth/authApi";
+import { useUpdateAgentApprovalStatusMutation } from "@/redux/features/agent/agentApi";
 
 interface AgentTableProps {
   agents?: IAgent[];
@@ -44,6 +45,38 @@ export default function AgentTable({
   limit = 10,
   onLimitChange,
 }: AgentTableProps) {
+  const [changeStatus, { isLoading: isChangingStatus }] =
+    useChangeStatusMutation();
+  const [
+    updateAgentApprovalStatus,
+    { isLoading: isUpdatingApprovalStatus },
+  ] = useUpdateAgentApprovalStatusMutation();
+
+  const handleStatusChange = async (agent: IAgent, status: string) => {
+    const userId = agent.userId;
+    if (!userId || status === (agent.userStatus || agent.status)) return;
+
+    try {
+      await changeStatus({ id: userId, data: { status } }).unwrap();
+    } catch {
+      // The mutation displays the API error toast.
+    }
+  };
+
+  const handleApprovalStatusChange = async (
+    agent: IAgent,
+    approvalStatus: "approved" | "rejected",
+  ) => {
+    const agentId = agent._id || agent.id;
+    if (!agentId || approvalStatus === agent.approvalStatus) return;
+
+    try {
+      await updateAgentApprovalStatus({ agentId, approvalStatus }).unwrap();
+    } catch {
+      // The mutation displays the API error toast.
+    }
+  };
+
   const getInitials = (name?: string) => {
     if (!name) return "AG";
     const parts = name.trim().split(" ");
@@ -51,52 +84,61 @@ export default function AgentTable({
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   };
 
-  const renderStatusBadge = (status?: string) => {
+  const renderStatusBadge = (agent: IAgent) => {
+    const status = agent.userStatus || agent.status || "pending";
     const s = (status || "pending").toLowerCase();
-    if (s === "active") {
-      return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          Active
-        </span>
-      );
-    }
-    if (s === "blocked") {
-      return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-          <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-          Blocked
-        </span>
-      );
-    }
+    const statusClasses =
+      s === "active"
+        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+        : s === "blocked"
+          ? "bg-rose-50 text-rose-700 border-rose-200"
+          : "bg-amber-50 text-amber-700 border-amber-200";
+
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-        Pending
-      </span>
+      <select
+        aria-label={`Change ${agent.fullName || "agent"} status`}
+        value={s}
+        disabled={isChangingStatus || !agent.userId}
+        onChange={(event) => void handleStatusChange(agent, event.target.value)}
+        className={`rounded-full border px-2.5 py-1 text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500/30 disabled:cursor-not-allowed disabled:opacity-60 ${statusClasses}`}
+      >
+        <option value="active">Active</option>
+        <option value="blocked">Blocked</option>
+        {s === "pending" && <option value="pending">Pending</option>}
+      </select>
     );
   };
 
-  const renderApprovalBadge = (approval?: string) => {
-    const a = (approval || "pending").toLowerCase();
-    if (a === "approved") {
-      return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-          Approved
-        </span>
-      );
-    }
-    if (a === "rejected") {
-      return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-          Rejected
-        </span>
-      );
-    }
+  const renderApprovalBadge = (agent: IAgent) => {
+    const approvalStatus = (agent.approvalStatus || "pending").toLowerCase();
+    const approvalClasses =
+      approvalStatus === "approved"
+        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+        : approvalStatus === "rejected"
+          ? "bg-rose-50 text-rose-700 border-rose-200"
+          : "bg-amber-50 text-amber-700 border-amber-200";
+
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-        Pending
-      </span>
+      <select
+        aria-label={`Change ${agent.fullName || "agent"} approval status`}
+        value={approvalStatus}
+        disabled={isUpdatingApprovalStatus || !(agent._id || agent.id)}
+        onChange={(event) => {
+          const value = event.target.value;
+          if (value === "approved" || value === "rejected") {
+            void handleApprovalStatusChange(agent, value);
+          }
+        }}
+        className={`rounded-full border px-2.5 py-1 text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500/30 disabled:cursor-not-allowed disabled:opacity-60 ${approvalClasses}`}
+      >
+        {approvalStatus === "pending" && (
+          <option value="pending" disabled>
+            Pending
+          </option>
+        )}
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+      </select>
     );
   };
 
@@ -105,7 +147,10 @@ export default function AgentTable({
   const totalCount = meta?.total !== undefined ? meta.total : agents.length;
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <div
+      aria-busy={isLoading || isFetching}
+      className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden"
+    >
       {/* Table Header Section */}
       <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between sm:items-center gap-3 bg-gradient-to-r from-white to-slate-50/50">
         <div>
@@ -285,12 +330,12 @@ export default function AgentTable({
 
                     {/* Status */}
                     <TableCell className="whitespace-nowrap">
-                      {renderStatusBadge(agent.userStatus || agent.status)}
+                      {renderStatusBadge(agent)}
                     </TableCell>
 
                     {/* Approval Status */}
                     <TableCell className="whitespace-nowrap">
-                      {renderApprovalBadge(agent.approvalStatus)}
+                      {renderApprovalBadge(agent)}
                     </TableCell>
 
                     {/* Actions */}
