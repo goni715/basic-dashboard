@@ -17,6 +17,7 @@ export interface IHospitalFacility {
   icon: string;
   title: string;
   subtitle: string;
+  description?: string;
 }
 
 export interface IHospitalDoctor {

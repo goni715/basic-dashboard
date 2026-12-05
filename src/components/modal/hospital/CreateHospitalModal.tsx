@@ -30,6 +30,7 @@ import {
 import CustomIconInput from "@/components/common/CustomIconInput";
 import CustomSelect from "@/components/common/CustomSelect";
 import CustomTextArea from "@/components/common/CustomTextArea";
+import CustomCheckbox from "@/components/common/CustomCheckbox";
 import ErrorAlert from "@/components/alert/ErrorAlert";
 import { ErrorToast } from "@/helpers/ValidationHelper";
 import { HOSPITAL_COUNTRY_OPTIONS } from "@/constants/hospital.constant";
@@ -40,6 +41,11 @@ import {
 import { useCreateHospitalMutation } from "@/redux/features/hospital/hospitalApi";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks/hooks";
 import { SetCreateHospitalError } from "@/redux/features/hospital/hospitalSlice";
+import {
+  parseHospitalFacilities,
+  parseHospitalList,
+} from "@/helpers/hospitalForm.helper";
+import HospitalSpecialitiesField from "./HospitalSpecialitiesField";
 
 const CreateHospitalModal = () => {
   const [open, setOpen] = useState(false);
@@ -66,6 +72,16 @@ const CreateHospitalModal = () => {
       email: "",
       website: "",
       status: "published",
+      specialities: [],
+      languages: "",
+      description: "",
+      about: "",
+      accreditation: "",
+      hasBengaliSupport: true,
+      priceLevel: "$$",
+      doctorsCount: "",
+      bedsCount: "",
+      facilities: "",
     },
   });
 
@@ -135,11 +151,23 @@ const CreateHospitalModal = () => {
       address: data.address.trim(),
       contactNumber: data.contactNumber.trim(),
       email: data.email.trim().toLowerCase(),
+      website: data.website?.trim() || "",
       status: finalStatus,
+      specialities: data.specialities || [],
+      languages: parseHospitalList(data.languages),
+      description: data.description?.trim() || "",
+      about: data.about?.trim() || "",
+      accreditation: data.accreditation?.trim() || "",
+      hasBengaliSupport: Boolean(data.hasBengaliSupport),
+      priceLevel: data.priceLevel?.trim() || "",
+      facilities: parseHospitalFacilities(data.facilities),
     };
 
-    if (data.website && data.website.trim().length > 0) {
-      payload.website = data.website.trim();
+    if (data.doctorsCount?.trim()) {
+      payload.doctorsCount = Number(data.doctorsCount);
+    }
+    if (data.bedsCount?.trim()) {
+      payload.bedsCount = Number(data.bedsCount);
     }
 
     if (selectedImage) {
@@ -298,11 +326,87 @@ const CreateHospitalModal = () => {
               </div>
             </div>
 
-            {/* SECTION 3: Hospital Image */}
+            {/* SECTION 3: Medical Profile */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 pb-1 border-b border-slate-100">
+                <span className="h-5 w-5 rounded-full bg-amber-100 text-amber-700 text-xs font-bold flex items-center justify-center">
+                  3
+                </span>
+                <h3 className="text-xs font-bold tracking-wider uppercase text-amber-700">
+                  Medical Profile
+                </h3>
+              </div>
+              <HospitalSpecialitiesField control={control} name="specialities" />
+              <CustomTextArea
+                name="languages"
+                label="Languages Supported"
+                control={control}
+                placeholder="English, Bengali (one per line or comma-separated)"
+                rows={2}
+              />
+              <CustomTextArea
+                name="description"
+                label="Short Description"
+                control={control}
+                placeholder="A short overview shown in hospital listings"
+                rows={3}
+              />
+              <CustomTextArea
+                name="about"
+                label="About the Hospital"
+                control={control}
+                placeholder="Detailed information shown on the hospital profile"
+                rows={4}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <CustomIconInput
+                  name="accreditation"
+                  label="Accreditation"
+                  control={control}
+                  placeholder="e.g. JCI Accredited"
+                  icon={Building2}
+                />
+                <CustomIconInput
+                  name="priceLevel"
+                  label="Price Level"
+                  control={control}
+                  placeholder="e.g. $$"
+                />
+                <CustomIconInput
+                  name="doctorsCount"
+                  label="Number of Doctors"
+                  type="number"
+                  control={control}
+                  placeholder="e.g. 100"
+                />
+                <CustomIconInput
+                  name="bedsCount"
+                  label="Number of Beds"
+                  type="number"
+                  control={control}
+                  placeholder="e.g. 300"
+                />
+              </div>
+              <CustomCheckbox
+                name="hasBengaliSupport"
+                label="Bengali support is available"
+                control={control}
+              />
+              <CustomTextArea
+                name="facilities"
+                label="Facilities & Services"
+                control={control}
+                placeholder={"One facility per line: Title | Description\nExample: 24/7 Emergency | Emergency care available"}
+                rows={3}
+                helperText="Separate each facility and description with |"
+              />
+            </div>
+
+            {/* SECTION 4: Hospital Image */}
             <div className="space-y-4">
               <div className="flex items-center gap-2 pb-1 border-b border-slate-100">
                 <span className="h-5 w-5 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">
-                  3
+                  4
                 </span>
                 <h3 className="text-xs font-bold tracking-wider uppercase text-purple-700">
                   Hospital Media

@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { BASE_URL } from "@/constants/global.constant";
 import TagTypes from "@/constants/tagType.constant";
-import { getToken, removeToken, setToken } from "@/helpers/SessionHelper";
+import { clearSession, getToken, setToken } from "@/helpers/SessionHelper";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 const baseQuery = fetchBaseQuery({
@@ -17,28 +17,52 @@ const baseQuery = fetchBaseQuery({
     },
 });
 
+const redirectToLogin = () => {
+    clearSession();
+    if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+        window.location.href = "/login";
+    }
+};
+
 export const apiSlice = createApi({
     reducerPath: "api",
     baseQuery: async (args, api, extraOptions) => {
         let result = await baseQuery(args, api, extraOptions);
         if (result?.error?.status === 401) {
-            //console.log(`Sending Refresh Token`);
-            const res = await fetch(`${BASE_URL}/auth/refresh-token`, {
-                method: 'POST',
-                credentials: 'include'
-            });
-
-            const data = await res.json();
-
-            if (data?.data?.accessToken) {
-                setToken(data?.data?.accessToken);
-                // Retry the original query with the new access token
-                result = await baseQuery(args, api, extraOptions);
+            let refreshResponse: Response;
+            try {
+                refreshResponse = await fetch(`${BASE_URL}/auth/refresh-token`, {
+                    method: "POST",
+                    credentials: "include",
+                });
+            } catch {
+                redirectToLogin();
+                return result;
             }
-            else {
-                //invalid or expired refreshToken
-                removeToken()
-                window.location.href = "/login";
+
+            if (!refreshResponse.ok) {
+                redirectToLogin();
+                return result;
+            }
+
+            let data;
+            try {
+                data = await refreshResponse.json();
+            } catch {
+                redirectToLogin();
+                return result;
+            }
+
+            const accessToken = data?.data?.accessToken;
+            if (typeof accessToken !== "string" || !accessToken.trim()) {
+                redirectToLogin();
+                return result;
+            }
+
+            setToken(accessToken);
+            result = await baseQuery(args, api, extraOptions);
+            if (result?.error?.status === 401) {
+                redirectToLogin();
             }
         }
         return result;

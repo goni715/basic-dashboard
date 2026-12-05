@@ -33,8 +33,23 @@ const ALL_AMENITIES = [
   { id: "tv", label: "Smart TV" },
 ];
 
-const AddHotelModal = () => {
-  const [open, setOpen] = useState(false);
+interface AddHotelModalProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  showTrigger?: boolean;
+}
+
+const AddHotelModal = ({
+  open: controlledOpen,
+  onOpenChange,
+  showTrigger = true,
+}: AddHotelModalProps) => {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (controlledOpen === undefined) setInternalOpen(nextOpen);
+    onOpenChange?.(nextOpen);
+  };
   const [createHotel, { isLoading }] = useCreateHotelMutation();
 
   const [formData, setFormData] = useState({
@@ -65,7 +80,10 @@ const AddHotelModal = () => {
     "ac",
   ]);
 
-  const handleChange = (field: string, value: any) => {
+  const handleChange = <K extends keyof typeof formData>(
+    field: K,
+    value: (typeof formData)[K]
+  ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -129,7 +147,7 @@ const AddHotelModal = () => {
     try {
       const res = await createHotel(payload).unwrap();
       if (res.success) {
-        setOpen(false);
+        handleOpenChange(false);
         setFormData({
           name: "",
           type: "Premium",
@@ -157,11 +175,13 @@ const AddHotelModal = () => {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button className="w-full sm:w-auto h-11 px-6 rounded-xl bg-[#00A3C4] hover:bg-[#008ba8] text-white font-semibold shadow-md gap-2" />}>
-        <Plus className="h-4 w-4" />
-        Add Hotel
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      {showTrigger && (
+        <DialogTrigger render={<Button className="w-full sm:w-auto h-11 px-6 rounded-xl bg-[#00A3C4] hover:bg-[#008ba8] text-white font-semibold shadow-md gap-2" />}>
+          <Plus className="h-4 w-4" />
+          Add Hotel
+        </DialogTrigger>
+      )}
       <DialogContent className="w-[95vw] max-w-4xl xl:max-w-5xl p-0 overflow-hidden border-0 bg-white rounded-2xl shadow-xl flex flex-col max-h-[90vh]">
         <DialogHeader className="px-6 py-4 border-b border-slate-100 shrink-0">
           <DialogTitle className="text-lg font-bold text-slate-900">
@@ -196,7 +216,7 @@ const AddHotelModal = () => {
                 <label className="text-xs font-bold text-slate-700">Hotel Type</label>
                 <Select
                   value={formData.type}
-                  onValueChange={(val) => handleChange("type", val)}
+                  onValueChange={(val) => val && handleChange("type", val)}
                 >
                   <SelectTrigger className="h-11 bg-slate-50 border-slate-200">
                     <SelectValue />
@@ -216,7 +236,7 @@ const AddHotelModal = () => {
                 </label>
                 <Select
                   value={formData.country}
-                  onValueChange={(val) => handleChange("country", val)}
+                  onValueChange={(val) => val && handleChange("country", val)}
                 >
                   <SelectTrigger className="h-11 bg-slate-50 border-slate-200">
                     <SelectValue />
@@ -274,7 +294,7 @@ const AddHotelModal = () => {
                 <div className="flex gap-2">
                   <Select
                     value={formData.currency}
-                    onValueChange={(val) => handleChange("currency", val)}
+                    onValueChange={(val) => val && handleChange("currency", val)}
                   >
                     <SelectTrigger className="w-20 h-11 bg-slate-50 border-slate-200">
                       <SelectValue />
@@ -309,7 +329,7 @@ const AddHotelModal = () => {
                 <label className="text-xs font-bold text-slate-700">Status</label>
                 <Select
                   value={formData.status}
-                  onValueChange={(val) => handleChange("status", val)}
+                  onValueChange={(val) => val && handleChange("status", val)}
                 >
                   <SelectTrigger className="h-11 bg-slate-50 border-slate-200">
                     <SelectValue />
@@ -428,7 +448,7 @@ const AddHotelModal = () => {
           <Button
             variant="outline"
             className="border-slate-200 text-slate-700 hover:bg-slate-100 h-10 px-6 rounded-xl font-medium"
-            onClick={() => setOpen(false)}
+            onClick={() => handleOpenChange(false)}
             disabled={isLoading}
           >
             Cancel

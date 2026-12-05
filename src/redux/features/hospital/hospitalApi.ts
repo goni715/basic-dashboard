@@ -14,6 +14,21 @@ import {
   SetDeleteHospitalError,
 } from "./hospitalSlice";
 
+const createHospitalFormData = (data: Record<string, unknown>) => {
+  const formData = new FormData();
+  Object.entries(data).forEach(([key, value]) => {
+    if (value === undefined || value === null) return;
+    if (value instanceof File) {
+      formData.append(key, value);
+    } else if (typeof value === "object") {
+      formData.append(key, JSON.stringify(value));
+    } else {
+      formData.append(key, String(value));
+    }
+  });
+  return formData;
+};
+
 export const hospitalApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getHospitals: builder.query<
@@ -136,13 +151,7 @@ export const hospitalApi = apiSlice.injectEndpoints({
       query: (data) => {
         let body = data;
         if (!(data instanceof FormData) && data?.image instanceof File) {
-          const formData = new FormData();
-          Object.keys(data).forEach((key) => {
-            if (data[key] !== undefined && data[key] !== null) {
-              formData.append(key, data[key]);
-            }
-          });
-          body = formData;
+          body = createHospitalFormData(data);
         }
         return {
           url: "/hospital/create-hospital",
@@ -181,13 +190,7 @@ export const hospitalApi = apiSlice.injectEndpoints({
       query: ({ id, data }) => {
         let body = data;
         if (!(data instanceof FormData) && data?.image instanceof File) {
-          const formData = new FormData();
-          Object.keys(data).forEach((key) => {
-            if (data[key] !== undefined && data[key] !== null) {
-              formData.append(key, data[key]);
-            }
-          });
-          body = formData;
+          body = createHospitalFormData(data);
         }
         return {
           url: `/hospital/update-hospital/${id}`,

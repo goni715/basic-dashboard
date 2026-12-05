@@ -36,8 +36,23 @@ const DEFAULT_STEPS: ITutorialStepItem[] = [
   { step: 3, title: "Prepare Medical Documents", desc: "Gather existing reports and prescriptions." },
 ];
 
-const AddTutorialModal = () => {
-  const [open, setOpen] = useState(false);
+interface AddTutorialModalProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  showTrigger?: boolean;
+}
+
+const AddTutorialModal = ({
+  open: controlledOpen,
+  onOpenChange,
+  showTrigger = true,
+}: AddTutorialModalProps) => {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (controlledOpen === undefined) setInternalOpen(nextOpen);
+    onOpenChange?.(nextOpen);
+  };
   const [createTutorial, { isLoading }] = useCreateTutorialMutation();
 
   const [title, setTitle] = useState("");
@@ -120,23 +135,36 @@ const AddTutorialModal = () => {
       if (res?.success) {
         SuccessToast("Tutorial created successfully!");
         resetForm();
-        setOpen(false);
+        handleOpenChange(false);
       }
-    } catch (err: any) {
-      ErrorToast(err?.data?.message || "Failed to create tutorial");
+    } catch (error: unknown) {
+      const errorData =
+        typeof error === "object" && error !== null && "data" in error
+          ? error.data
+          : null;
+      const message =
+        typeof errorData === "object" &&
+        errorData !== null &&
+        "message" in errorData &&
+        typeof errorData.message === "string"
+          ? errorData.message
+          : "Failed to create tutorial";
+      ErrorToast(message);
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button className="w-full sm:w-auto h-11 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-md gap-2 cursor-pointer">
-            <Plus className="h-4 w-4" />
-            Add Tutorial
-          </Button>
-        }
-      />
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      {showTrigger && (
+        <DialogTrigger
+          render={
+            <Button className="w-full sm:w-auto h-11 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-md gap-2 cursor-pointer">
+              <Plus className="h-4 w-4" />
+              Add Tutorial
+            </Button>
+          }
+        />
+      )}
       <DialogContent className="w-[95vw] max-w-4xl xl:max-w-5xl p-0 overflow-hidden border-0 bg-white rounded-2xl shadow-xl flex flex-col max-h-[90vh]">
         <DialogHeader className="px-6 py-4 border-b border-slate-100 shrink-0">
           <DialogTitle className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -349,7 +377,7 @@ const AddTutorialModal = () => {
             type="button"
             variant="outline"
             disabled={isLoading}
-            onClick={() => setOpen(false)}
+            onClick={() => handleOpenChange(false)}
             className="border-slate-200 text-slate-700 hover:bg-slate-100 h-10 px-5 rounded-xl font-medium text-xs cursor-pointer"
           >
             Cancel
