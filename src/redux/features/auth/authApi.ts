@@ -152,7 +152,7 @@ export const authApi = apiSlice.injectEndpoints({
     }),
     forgotPasswordResendOtp: builder.mutation({
       query: (data) => ({
-        url: "/auth/forgot-pass-send-otp",
+        url: "/auth/forgot-password/send-otp",
         method: "POST",
         body: data,
       }),
