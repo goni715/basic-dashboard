@@ -39,6 +39,7 @@ export const navItems: INavItem[] = [
   { name: "Partner Patients", href: "/agent-patients", icon: ClipboardList },
   { name: "Appointments", href: "/appointments", icon: Calendar },
   { name: "Free Consultations", href: "/free-consultations", icon: MessageSquareHeart },
+  { name: "Journey Inquiries", href: "/journey-inquiries", icon: LifeBuoy },
   { name: "Hospitals", href: "/hospitals", icon: Building2 },
   { name: "Medical Reports", href: "/reports", icon: FileText },
   {
